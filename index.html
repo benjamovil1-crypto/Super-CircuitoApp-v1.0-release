@@ -715,75 +715,142 @@ function save(){
     if (!window.Capacitor || !window.Capacitor.Plugins.Preferences) return;
     try {
         const { Preferences } = window.Capacitor.Plugins;
-        
+
         let cong = data.congregaciones.find(c => c.enCurso);
         if (!cong && typeof cCid !== 'undefined' && cCid) cong = data.congregaciones.find(c => c.id === cCid);
         if (!cong) return;
-        
+
         const nombreCong = `📍 ${cong.nombre} (${cong.ciudad || 'Circuito'})`;
-        
+
         if (!cong.visitas || cong.visitas.length === 0) return;
         let visita = cong.visitas[cong.visitas.length - 1];
-        
-        const hoyIso = new Date().toISOString().slice(0, 10);
+
+        const hoyIso = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
         const diasSemana = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
         const diaHoy = diasSemana[new Date().getDay()];
-        
+        const normDia = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+        const diaHoyNorm = normDia(diaHoy);
+
+        const fmtHora = h => {
+            if (!h) return '';
+            const p = String(h).split(':');
+            let hr = parseInt(p[0], 10);
+            const mn = p[1] || '00';
+            if (isNaN(hr)) return h;
+            const ampm = hr >= 12 ? 'PM' : 'AM';
+            hr = hr % 12 || 12;
+            return `${hr}:${mn} ${ampm}`;
+        };
+
+        // 1. Alimentos (una línea por comida; solo muestra desayuno/cena si están activados en la app)
         let textoComida = "🍽️ Comida: Sin asignar";
         if (visita.alimentos) {
-            let alimHoy = visita.alimentos.find(a => a.dia === diaHoy);
-            if (alimHoy) {
-                let partes = [];
-                if (alimHoy.desayuno) partes.push(`Des: ${alimHoy.desayuno}`);
-                if (alimHoy.comida) partes.push(`Com: ${alimHoy.comida}`);
-                if (alimHoy.cena) partes.push(`Cen: ${alimHoy.cena}`);
-                if (partes.length > 0) textoComida = `🍽️ ${partes.join(" | ")}`;
-            }
+            const alimHoyList = visita.alimentos.filter(a => normDia(a.dia).includes(diaHoyNorm));
+            let lineasAlim = [];
+            alimHoyList.forEach(alimHoy => {
+                if (visita.show_des && alimHoy.desayuno && alimHoy.desayuno.trim()) {
+                    lineasAlim.push(`☀️ Desayuno: ${alimHoy.desayuno.trim()}`);
+                }
+                if (alimHoy.comida && alimHoy.comida.trim()) {
+                    lineasAlim.push(`🍽️ Comida: ${alimHoy.comida.trim()}`);
+                }
+                if (visita.show_cen && alimHoy.cena && alimHoy.cena.trim()) {
+                    lineasAlim.push(`🌙 Cena: ${alimHoy.cena.trim()}`);
+                }
+            });
+            if (lineasAlim.length > 0) textoComida = lineasAlim.join("\n");
         }
-        
+
+        // 2. Pastoreo
         let textoPastoreo = "🏠 Pastoreo: Ninguno hoy";
         if (visita.pastoreo) {
             let pastHoy = visita.pastoreo.find(p => p.fecha === hoyIso);
             if (pastHoy) {
-                textoPastoreo = `🏠 ${pastHoy.familia || 'Visita'} (${pastHoy.hora || 'Por definir'})`;
+                textoPastoreo = `🏠 ${pastHoy.familia || 'Visita'} (${pastHoy.hora ? fmtHora(pastHoy.hora) : 'Por definir'})`;
             }
         }
-        
+
+        // 3. Actividad programada
         let textoActividad = "🔔 Actividad: Ninguna";
         if (visita.act_prog) {
             let actHoy = visita.act_prog.find(a => a.dia === hoyIso && !a.done);
             if (actHoy) {
-                textoActividad = `🔔 ${actHoy.label || 'Actividad'} (${actHoy.hora || ''})`;
+                textoActividad = `🔔 ${actHoy.label || 'Actividad'} (${actHoy.hora ? fmtHora(actHoy.hora) : ''})`;
             }
         }
-        
-        // 5. Campo Benjamín
-        let textoBen = "🚶‍♂️ Benjamín:\n-";
-        if (visita.campo) {
-            let campoHoy = visita.campo.find(c => c.dia === diaHoy);
-            if (campoHoy && (campoHoy.lugar || campoHoy.publicador || campoHoy.actividad)) {
-                let lineas = ["🚶‍♂️ Benjamín:"];
-                if (campoHoy.publicador) lineas.push(`👤 ${campoHoy.publicador}`);
-                if (campoHoy.actividad) lineas.push(`📖 ${campoHoy.actividad}`);
-                let horaLugar = `${campoHoy.hora || ''} ${campoHoy.lugar || ''}`.trim();
+
+        // 4 y 5. Servicio del Campo — muestra mañana y tarde ordenados por hora
+        const formatearCampo = (lista, titulo) => {
+            if (!lista || !lista.length) return `${titulo}\n-`;
+            const salidasHoy = lista
+                .filter(c => normDia(c.dia).includes(diaHoyNorm) && (c.lugar || c.publicador || c.actividad || c.hora))
+                .sort((a, b) => String(a.hora || '').localeCompare(String(b.hora || '')));
+
+            if (!salidasHoy.length) return `${titulo}\n-`;
+
+            const bloques = salidasHoy.map(c => {
+                let lineas = [];
+                const horaLugar = [c.hora ? fmtHora(c.hora) : '', (c.lugar || '').trim()].filter(Boolean).join(' · ');
                 if (horaLugar) lineas.push(`🕒 ${horaLugar}`);
-                textoBen = lineas.join('\n');
-            }
-        }
-        
-        // 6. Campo Beatriz
-        let textoBety = "🚶‍♀️ Beatriz:\n-";
-        if (visita.campoEsposa) {
-            let campoHoy = visita.campoEsposa.find(c => c.dia === diaHoy);
-            if (campoHoy && (campoHoy.lugar || campoHoy.publicador || campoHoy.actividad)) {
-                let lineas = ["🚶‍♀️ Beatriz:"];
-                if (campoHoy.publicador) lineas.push(`👤 ${campoHoy.publicador}`);
-                if (campoHoy.actividad) lineas.push(`📖 ${campoHoy.actividad}`);
-                let horaLugar = `${campoHoy.hora || ''} ${campoHoy.lugar || ''}`.trim();
-                if (horaLugar) lineas.push(`🕒 ${horaLugar}`);
-                textoBety = lineas.join('\n');
-            }
-        }
+                if (c.publicador && c.publicador.trim()) lineas.push(`👤 ${c.publicador.trim()}`);
+                if (c.actividad && c.actividad.trim()) lineas.push(`📖 ${c.actividad.trim()}`);
+                return lineas.join('\n');
+            }).filter(Boolean);
+
+            return bloques.length ? `${titulo}\n${bloques.join('\n\n')}` : `${titulo}\n-`;
+        };
+
+        const textoBen = formatearCampo(visita.campo, "🚶‍♂️ Benjamín:");
+        const textoBety = formatearCampo(visita.campoEsposa, "🚶‍♀️ Beatriz:");
+
+        // 6. Datos para el Widget 4x6
+        const ana = visita.analisis || {};
+        const totalPub = (parseFloat(ana.regulares) || 0) + (parseFloat(ana.irregulares) || 0);
+        const totalPrec = parseFloat(ana.precReg) || 0;
+        const tcPub = parseFloat(ana.tcPublicadores || ultimoConDato(visita.act, 'cursos')) || 0;
+        const tcAux = parseFloat(ana.tcAuxiliares) || 0;
+        const tcReg = parseFloat(ana.tcRegulares || ultimoConDato(visita.prec, 'cursos')) || 0;
+        const totalCursos = tcPub + tcAux + tcReg;
+        const totalIrreg = parseFloat(ana.irregulares) || 0;
+        const promRvmc = avg(visita.eb || []);
+        const promRp = avg(visita.rp || []);
+
+        const horSemTxt = visita.reu_vm_hora
+            ? `📅 Entresemana (${visita.reu_vm_dia || 'Martes'}): ${fmtHora(visita.reu_vm_hora)}`
+            : `📅 Entresemana (${visita.reu_vm_dia || 'Martes'}): —`;
+        const horFinTxt = visita.reu_rp_hora
+            ? `🏛️ Fin de Semana (${visita.reu_rp_dia || 'Domingo'}): ${fmtHora(visita.reu_rp_hora)}`
+            : `🏛️ Fin de Semana (${visita.reu_rp_dia || 'Domingo'}): —`;
+        const horPrecTxt = visita.info_prec_hora
+            ? `📖 Precursores (${visita.info_prec_dia || '—'}): ${fmtHora(visita.info_prec_hora)}`
+            : `📖 Precursores: —`;
+        const horNombTxt = visita.info_anc_hora
+            ? `👔 Nombrados (${visita.info_anc_dia || '—'}): ${fmtHora(visita.info_anc_hora)}`
+            : `👔 Nombrados: —`;
+
+        await Preferences.set({ key: 'cong_4x6_titulo', value: `📍 ${cong.nombre}` });
+        await Preferences.set({ key: 'cong_4x6_publicadores', value: `👥 Publicadores: ${totalPub || '—'}` });
+        await Preferences.set({ key: 'cong_4x6_precursores', value: `🏃 Precursores: ${totalPrec || '—'}` });
+        await Preferences.set({ key: 'cong_4x6_cursos', value: `📚 Total de cursos: ${totalCursos || '—'}` });
+        await Preferences.set({ key: 'cong_4x6_irregulares', value: `⚠️ Irregulares: ${totalIrreg || '—'}` });
+        await Preferences.set({ key: 'cong_4x6_rvmc', value: `RVMC: ${promRvmc}` });
+        await Preferences.set({ key: 'cong_4x6_rp', value: `R.P.: ${promRp}` });
+        await Preferences.set({ key: 'cong_4x6_hor_sem', value: horSemTxt });
+        await Preferences.set({ key: 'cong_4x6_hor_fin', value: horFinTxt });
+        await Preferences.set({ key: 'cong_4x6_hor_prec', value: horPrecTxt });
+        await Preferences.set({ key: 'cong_4x6_hor_nomb', value: horNombTxt });
+
+        await Preferences.set({ key: 'congregacion_nombre', value: nombreCong });
+        await Preferences.set({ key: 'comida_hoy', value: textoComida });
+        await Preferences.set({ key: 'pastoreo_hoy', value: textoPastoreo });
+        await Preferences.set({ key: 'actividad_hoy', value: textoActividad });
+        await Preferences.set({ key: 'grupo_benjamin', value: textoBen });
+        await Preferences.set({ key: 'grupo_beatriz', value: textoBety });
+    } catch (e) {
+        console.error("Error actualizando widget avanzado:", e);
+    }
+}
+
 
         // 7. Datos para el nuevo Widget 4x6
         const ana = visita.analisis || {};
