@@ -851,66 +851,6 @@ function save(){
     }
 }
 
-
-        // 7. Datos para el nuevo Widget 4x6
-        const ana = visita.analisis || {};
-        const totalPub = (parseFloat(ana.regulares) || 0) + (parseFloat(ana.irregulares) || 0);
-        const totalPrec = parseFloat(ana.precReg) || 0;
-        const tcPub = parseFloat(ana.tcPublicadores || ultimoConDato(visita.act, 'cursos')) || 0;
-        const tcAux = parseFloat(ana.tcAuxiliares) || 0;
-        const tcReg = parseFloat(ana.tcRegulares || ultimoConDato(visita.prec, 'cursos')) || 0;
-        const totalCursos = tcPub + tcAux + tcReg;
-        const totalIrreg = parseFloat(ana.irregulares) || 0;
-        const promRvmc = avg(visita.eb || []);
-        const promRp = avg(visita.rp || []);
-
-        const fmtHora = h => {
-            if (!h) return '';
-            const p = String(h).split(':');
-            let hr = parseInt(p[0], 10);
-            const mn = p[1] || '00';
-            if (isNaN(hr)) return h;
-            const ampm = hr >= 12 ? 'PM' : 'AM';
-            hr = hr % 12 || 12;
-            return `${hr}:${mn} ${ampm}`;
-        };
-
-        const horSemTxt = visita.reu_vm_hora
-            ? `📅 Entresemana (${visita.reu_vm_dia || 'Martes'}): ${fmtHora(visita.reu_vm_hora)}`
-            : `📅 Entresemana (${visita.reu_vm_dia || 'Martes'}): —`;
-        const horFinTxt = visita.reu_rp_hora
-            ? `🏛️ Fin de Semana (${visita.reu_rp_dia || 'Domingo'}): ${fmtHora(visita.reu_rp_hora)}`
-            : `🏛️ Fin de Semana (${visita.reu_rp_dia || 'Domingo'}): —`;
-        const horPrecTxt = visita.info_prec_hora
-            ? `📖 Precursores (${visita.info_prec_dia || '—'}): ${fmtHora(visita.info_prec_hora)}`
-            : `📖 Precursores: —`;
-        const horNombTxt = visita.info_anc_hora
-            ? `👔 Nombrados (${visita.info_anc_dia || '—'}): ${fmtHora(visita.info_anc_hora)}`
-            : `👔 Nombrados: —`;
-
-        await Preferences.set({ key: 'cong_4x6_titulo', value: `📍 ${cong.nombre}` });
-        await Preferences.set({ key: 'cong_4x6_publicadores', value: `👥 Publicadores: ${totalPub || '—'}` });
-        await Preferences.set({ key: 'cong_4x6_precursores', value: `🏃 Precursores: ${totalPrec || '—'}` });
-        await Preferences.set({ key: 'cong_4x6_cursos', value: `📚 Total de cursos: ${totalCursos || '—'}` });
-        await Preferences.set({ key: 'cong_4x6_irregulares', value: `⚠️ Irregulares: ${totalIrreg || '—'}` });
-        await Preferences.set({ key: 'cong_4x6_rvmc', value: `RVMC: ${promRvmc}` });
-        await Preferences.set({ key: 'cong_4x6_rp', value: `R.P.: ${promRp}` });
-        await Preferences.set({ key: 'cong_4x6_hor_sem', value: horSemTxt });
-        await Preferences.set({ key: 'cong_4x6_hor_fin', value: horFinTxt });
-        await Preferences.set({ key: 'cong_4x6_hor_prec', value: horPrecTxt });
-        await Preferences.set({ key: 'cong_4x6_hor_nomb', value: horNombTxt });
-
-        await Preferences.set({ key: 'congregacion_nombre', value: nombreCong });
-        await Preferences.set({ key: 'comida_hoy', value: textoComida });
-        await Preferences.set({ key: 'pastoreo_hoy', value: textoPastoreo });
-        await Preferences.set({ key: 'actividad_hoy', value: textoActividad });
-        await Preferences.set({ key: 'grupo_benjamin', value: textoBen });
-        await Preferences.set({ key: 'grupo_beatriz', value: textoBety });
-    } catch (e) {
-        console.error("Error actualizando widget avanzado:", e);
-    }
-}
-
 const nv=v=>parseFloat(v)||0;
 const avg=arr=>{const v=arr.map(nv).filter(x=>x>0);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):'—';};
 const avgNZ=arr=>{const v=arr.map(nv).filter(x=>x>0);return v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1):'—';};
