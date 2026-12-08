@@ -19,7 +19,7 @@
         android:ellipsize="end"
         android:maxLines="1" />
 
-    <!-- Línea divisoria: LinearLayout en vez de View plano (View no es compatible con RemoteViews/widgets) -->
+    <!-- Línea divisoria -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="1dp"
@@ -27,7 +27,7 @@
         android:layout_marginTop="4dp"
         android:layout_marginBottom="6dp" />
 
-    <!-- Programa de Comida -->
+    <!-- Programa de Alimentos (cada comida en su propia línea) -->
     <TextView
         android:id="@+id/tv_comida"
         android:layout_width="match_parent"
@@ -35,8 +35,9 @@
         android:text="🍽️ Comida: Sin asignar"
         android:textColor="#FFFFFF"
         android:textSize="12sp"
-        android:layout_marginBottom="4dp"
-        android:maxLines="1"
+        android:lineSpacingExtra="2dp"
+        android:layout_marginBottom="5dp"
+        android:maxLines="6"
         android:ellipsize="end" />
 
     <!-- Visita de Pastoreo del día -->
@@ -59,11 +60,11 @@
         android:text="🔔 Actividad: Ninguna"
         android:textColor="#FFD060"
         android:textSize="12sp"
-        android:layout_marginBottom="4dp"
+        android:layout_marginBottom="5dp"
         android:maxLines="2"
         android:ellipsize="end" />
 
-    <!-- Servicio del Campo (Benjamín y Beatriz) -->
+    <!-- Servicio del Campo (Benjamín y Beatriz — Mañana y Tarde) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -74,10 +75,11 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Benjamín: -"
+            android:text="🚶‍♂️ Benjamín:\n-"
             android:textColor="#B0BEC5"
             android:textSize="10.5sp"
-            android:maxLines="4"
+            android:lineSpacingExtra="1dp"
+            android:maxLines="12"
             android:ellipsize="end" />
 
         <TextView
@@ -85,11 +87,12 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Beatriz: -"
+            android:text="🚶‍♀️ Beatriz:\n-"
             android:textColor="#B0BEC5"
             android:textSize="10.5sp"
-            android:paddingStart="4dp"
-            android:maxLines="4"
+            android:lineSpacingExtra="1dp"
+            android:paddingStart="6dp"
+            android:maxLines="12"
             android:ellipsize="end" />
     </LinearLayout>
 </LinearLayout>
