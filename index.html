@@ -14,7 +14,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
-<title>Super CircuitoApp — Vista Edition v9.5</title>
+<title>Super CircuitoApp — Vista Edition v9.6</title>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
 :root{
@@ -342,7 +342,7 @@ html[data-tema="claro"] .sec-toggle:hover{background:rgba(29,78,216,.06);}
     <div class="topbar-inner">
       <div class="topbar-logo">
         <div class="logo-icon">🔵</div>
-        <div><div>SUPER CIRCUITO APP</div><div class="logo-sub">Vista Edition v9.5</div></div>
+        <div><div>SUPER CIRCUITO APP</div><div class="logo-sub">Vista Edition v9.6</div></div>
       </div>
       <button class="gemini-btn" onclick="openGemini()"><span style="font-size:12px">✨</span> Gemini IA</button>
       <div class="sdot" id="sdot"></div>
@@ -546,7 +546,7 @@ html[data-tema="claro"] .sec-toggle:hover{background:rgba(29,78,216,.06);}
         <div class="card"><div class="ct" style="color:var(--green)">🏠 Hospedaje</div><div class="field"><label>Familia / Persona anfitriona</label><input type="text" id="hosp-nombre" placeholder="Nombre del anfitrión…" onchange="setVF('hosp_nombre',this.value)"/></div><div class="field"><label>Dirección</label><input type="text" id="hosp-dir" placeholder="Calle, número, colonia…" onchange="setVF('hosp_dir',this.value)"/></div><div class="field"><label>Teléfono</label><input type="tel" id="hosp-tel" placeholder="Número de contacto…" onchange="setVF('hosp_tel',this.value)"/></div></div>
       </div>
 
-      <div class="tpanel" id="tab-analisis"><div id="diag-box"></div><div id="analisis-sections"></div></div>
+      <div class="tpanel" id="tab-analisis"><div id="diag-box"></div><div id="analisis-sections"></div><div id="seg-box"></div></div>
       <div class="tpanel" id="tab-informe">
         <div class="card"><div class="ct" style="color:var(--k-rosa)">Informe de Congregación</div><div class="field"><label>Informe general de la visita</label><textarea id="v-informe" rows="8" placeholder="Describe la situación general de la congregación…" onchange="setVF('informe',this.value)"></textarea></div></div>
         <div class="card"><div class="ct" style="color:var(--purple)">Datos Adicionales</div><div class="field"><textarea id="v-adicionales" rows="5" placeholder="Casos de seguimiento, situaciones especiales, pendientes…" onchange="setVF('adicionales',this.value)"></textarea></div></div>
@@ -634,7 +634,7 @@ html[data-tema="claro"] .sec-toggle:hover{background:rgba(29,78,216,.06);}
       <div class="card"><div class="ct" style="color:var(--purple)">👤 Desarrollador</div>
         <div style="font-size:14px;font-weight:700;color:var(--k-fuerte)">Benjamín</div>
         <div style="font-size:11px;color:var(--text-dim);line-height:1.8">Diseño y desarrollo<br/>📧 <a href="mailto:benjamovil1@gmail.com" style="color:var(--aero-bright)">benjamovil1@gmail.com</a></div>
-        <div style="font-size:10px;color:var(--aero-glow);margin-top:6px">Super CircuitoApp · Vista Edition v9.5</div>
+        <div style="font-size:10px;color:var(--aero-glow);margin-top:6px">Super CircuitoApp · Vista Edition v9.6</div>
       </div>
       <div class="card" style="border-color:rgba(255,96,96,0.4)"><div class="ct" style="color:var(--danger)">⚠️ Cambio de circuito</div>
         <div style="font-size:11px;color:var(--text-dim);line-height:1.6;margin-bottom:9px">Guarda un respaldo final y borra las congregaciones de tu circuito actual.</div>
@@ -725,6 +725,25 @@ html[data-tema="claro"] .sec-toggle:hover{background:rgba(29,78,216,.06);}
         <div id="cal-list"></div>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- MODAL: ELEGIR CONTACTO PARA SEGUIMIENTO (v9.6) -->
+<div class="mo" id="modal-seg-pick">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-titlebar"><div class="modal-title">👥 Elegir contacto</div><button class="btn btn-o btn-sm" style="padding:2px 8px" onclick="cerrarSegPick()">✕</button></div>
+    <div class="modal-body">
+      <input type="text" id="segp-buscar" placeholder="🔍 Buscar por nombre o teléfono…" oninput="renderSegPick()" style="margin-bottom:8px"/>
+      <div id="segp-list"></div>
+      <button class="btn btn-o btn-sm" style="width:100%;justify-content:center;margin-top:6px;border-style:dashed" onclick="segAgregar(null)">✏️ No está en contactos: escribir nombre</button>
+    </div>
+  </div>
+</div>
+<!-- MODAL: FICHA DE SEGUIMIENTO (v9.6) -->
+<div class="mo" id="modal-seg">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-titlebar"><div class="modal-title" id="seg-ficha-titulo">🫶 Seguimiento</div><button class="btn btn-o btn-sm" style="padding:2px 8px" onclick="cerrarFichaSeg()">✕</button></div>
+    <div class="modal-body" id="seg-ficha"></div>
   </div>
 </div>
 
@@ -1206,6 +1225,13 @@ function diagnostico(c,v){
   let enTramite=0;
   if(esUltima)c.visitas.forEach(x=>(x.nombramientos||[]).forEach(n=>{if(n.estado==='En revisión'||n.estado==='Enviado a sucursal')enTramite++;}));
   if(enTramite)A.push('Recomendaciones de nombramiento sin resolver: '+enTramite);
+  /* irregulares e inactivos anotados en esta visita */
+  const sg=segItems(c,v).filter(x=>!x.e.regreso),nom=arr=>arr.map(x=>x.e.nombre||'—').join(', ');
+  const cron=sg.filter(x=>x.k.cronico);if(cron.length)A.push('Irregulares crónicos: '+nom(cron));
+  const nuevos=sg.filter(x=>x.k.tipo==='Nuevo inactivo');if(nuevos.length)A.push('Nuevos inactivos: '+nom(nuevos));
+  const sinHablar=sg.filter(x=>!x.e.hablo);if(sinHablar.length)A.push('Sin hablar personalmente con '+sinHablar.length+' de '+sg.length+' irregulares e inactivos');
+  if(esUltima){const venc=sg.filter(x=>x.e.volver&&x.e.volver<fechaLocal());if(venc.length)A.push('Seguimientos con la fecha para volver ya vencida: '+venc.length);}
+  const volvieron=(v.seguim||[]).filter(e=>e.regreso);if(volvieron.length)F.push('Regresaron a informar: '+volvieron.map(e=>e.nombre||'—').join(', '));
   return{F,A,ant};
 }
 function renderDiag(){
@@ -1223,7 +1249,7 @@ const INF_SECC=[
   ['asis','Asistencia',true],['cmp','Comparación con visitas anteriores',true],['pred','Predicación',true],
   ['finz','Finanzas y mantenimiento',true],['inf','Informe de la congregación',true],
   ['prec','Precursores regulares (P. R.)',false],['ana','Análisis',false],['adic','Datos adicionales',false],
-  ['anc','Reunión con ancianos y siervos',false],['past','Visitas de pastoreo',false],
+  ['anc','Reunión con ancianos y siervos',false],['past','Visitas de pastoreo',false],['seg','Seguimiento de irregulares e inactivos',false],
   ['nomb','Recomendaciones de nombramientos',false],['pend','Pendientes del Salón',false],['diag','Diagnóstico automático',false]
 ];
 function seccGuardadas(){try{return JSON.parse(localStorage.getItem('sca_informe_secc'))||{};}catch(e){return{};}}
@@ -1273,6 +1299,7 @@ function bloquesExtra(c,v,esHistorial){
     const arr=(v.nombramientos||[]).filter(n=>n.nombre||n.nota);
     if(arr.length){h('Recomendaciones de nombramientos');tabla(['Nombre','Tipo','Estado','Nota'],arr.map(n=>[S(n.nombre),n.tipo||'Anciano',S(n.estado),S(n.nota)]),['left','left','left','left']);}
   }
+  if(secOn('seg'))bloquesSeg(c,v).forEach(b=>B.push(b));
   if(!esHistorial)bloquesPendientes(c).forEach(b=>B.push(b));
   if(secOn('diag')){
     const d=diagnostico(c,v);
@@ -1363,6 +1390,238 @@ function addDiscurso(){
 function delDiscurso(cid,id){
   if(!confirm('⚠️ Confirma acción: BORRAR\n\n¿Eliminar este discurso del calendario?'))return;
   const c=congPorId(cid);if(!c)return;c.discursos=(c.discursos||[]).filter(x=>x.id!==id);save();renderCalendario();
+}
+
+/* ═══════════════════════════════════════════════════════
+   v9.6 — SEGUIMIENTO DE IRREGULARES E INACTIVOS
+   Se guarda dentro de cada visita (v.seguim), así que entra
+   solo en el respaldo y en la sincronización entre equipos.
+   ═══════════════════════════════════════════════════════ */
+const SEG_MOTIVOS=['Desconocido','Enfermedad','Ausencia','Cuida enfermo o adulto mayor','Desánimo','Otro'];
+const SEG_SIT=['Irregular','Nuevo inactivo','Inactivo de tiempo'];
+const MES_CORTO=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+let _segId=null;
+
+function segMesesNombres(v){
+  const f=(v&&v.fecha)||fechaLocal();const m=parseInt(f.slice(5,7))-1;const out=[];
+  for(let i=6;i>=1;i--)out.push(MES_CORTO[((m-i)%12+12)%12]);
+  return out;
+}
+function segFecha(f,conAnio){
+  if(!f)return '';const d=new Date(f+'T12:00:00');if(isNaN(d))return String(f);
+  return d.getDate()+' '+MES_CORTO[d.getMonth()].toLowerCase()+(conAnio?' '+d.getFullYear():'');
+}
+function segMisma(a,b){
+  if(a.contactoId&&b.contactoId&&a.contactoId===b.contactoId)return true;
+  const x=sinAcentos(a.nombre);return !!x&&x===sinAcentos(b.nombre);
+}
+function visitasOrd(c){return c.visitas.slice().sort((a,b)=>(a.fecha||'')<(b.fecha||'')?-1:(a.fecha||'')>(b.fecha||'')?1:0);}
+function segPrevias(c,v){const o=visitasOrd(c),i=o.indexOf(v);return i>0?o.slice(0,i):[];}
+function segEntrada(id){const v=gv();return v?(v.seguim||[]).find(x=>x.id===id):null;}
+
+/* Qué es la persona hoy: la app lo calcula con las visitas anteriores */
+function segClasif(c,v,e){
+  const prev=segPrevias(c,v);
+  let tipo=e.situacion||'Irregular',racha=0,cronico=false,texto='';
+  if(tipo==='Irregular'){
+    let seguidas=0,previas=parseInt(e.previas)||0;
+    for(let i=prev.length-1;i>=0;i--){
+      const s=(prev[i].seguim||[]).find(x=>!x.regreso&&x.situacion==='Irregular'&&segMisma(x,e));
+      if(!s)break;seguidas++;previas=Math.max(previas,parseInt(s.previas)||0);
+    }
+    racha=1+seguidas+previas;cronico=racha>=4;
+  }else{
+    let yaEra=null;
+    if(tipo==='Nuevo inactivo'){
+      for(let i=prev.length-1;i>=0;i--){
+        const s=(prev[i].seguim||[]).find(x=>segMisma(x,e));
+        if(!s)continue;if(s.regreso||s.situacion==='Irregular')break;
+        yaEra={v:prev[i],s};
+      }
+      if(yaEra)tipo='Inactivo de tiempo';
+    }
+    if(tipo==='Nuevo inactivo'){
+      if((e.meses||[]).length===6&&e.meses.every(Boolean))texto='6 meses seguidos';
+    }else{
+      let desde=e.desde;
+      if(!desde)for(let i=0;i<prev.length&&!desde;i++){const s=(prev[i].seguim||[]).find(x=>segMisma(x,e));if(s&&s.desde)desde=s.desde;}
+      const anio=parseInt(String(desde||'').slice(0,4)),va=parseInt((v.fecha||fechaLocal()).slice(0,4));
+      if(desde&&!isNaN(anio)){const n=va-anio;texto=n>=1?'≈ '+n+(n===1?' año':' años'):'menos de 1 año';}
+      else if(desde)texto='Desde '+desde;
+      else if(yaEra)texto='Desde la visita del '+segFecha(yaEra.v.fecha,true);
+    }
+  }
+  return{tipo,racha,cronico,texto};
+}
+function segTag(t,c){
+  return `<span style="display:inline-block;padding:2px 8px;border-radius:10px;font-size:9.5px;font-weight:700;letter-spacing:.3px;white-space:nowrap;color:var(--${c});background:color-mix(in srgb,var(--${c}) 16%,transparent);border:1px solid color-mix(in srgb,var(--${c}) 45%,transparent)">${t}</span>`;
+}
+function segTagsHtml(e,k){
+  if(e.regreso)return segTag('🎉 REGRESÓ A INFORMAR','green');
+  if(k.tipo==='Irregular')return segTag('IRREGULAR','gold')+(k.cronico?segTag('🔁 CRÓNICO · '+k.racha+'.ª visita seguida','danger'):segTag(k.racha+'.ª VEZ','gold'));
+  if(k.tipo==='Nuevo inactivo')return segTag('NUEVO INACTIVO','danger')+(k.texto?segTag(esc(k.texto),'danger'):'');
+  return segTag('INACTIVO DE TIEMPO','purple')+(k.texto?segTag(esc(k.texto),'purple'):'');
+}
+function segMotivoTxt(e){
+  const m=e.motivo||'Desconocido',d=(e.motivoDetalle||'').trim();
+  return m==='Otro'?(d||'Otro'):m+(d?' — '+d:'');
+}
+function segItems(c,v){return (v.seguim||[]).map(e=>({e,k:segClasif(c,v,e)}));}
+function segNum(x){if(x===''||x==null)return null;const n=parseInt(x);return isNaN(n)?null:n;}
+
+function segFilaHtml(c,v,e,k){
+  const ct=e.contactoId?(c.contactos||[]).find(x=>x.id===e.contactoId):null;
+  const tel=ct?ct.telefono:e.telefono;
+  const nombres=segMesesNombres(v);
+  const verMeses=(e.meses||[]).some(Boolean)||(k.tipo!=='Inactivo de tiempo'&&!e.regreso);
+  const chips=verMeses?`<div style="display:flex;gap:4px;margin:6px 0">${nombres.map((m,i)=>{const no=!!(e.meses||[])[i];return `<span style="flex:1;text-align:center;font-size:10px;padding:3px 0;border-radius:6px;font-weight:700;${no?'background:color-mix(in srgb,var(--danger) 18%,transparent);color:var(--danger);border:1px solid color-mix(in srgb,var(--danger) 45%,transparent)':'background:color-mix(in srgb,var(--green) 12%,transparent);color:var(--green);border:1px solid color-mix(in srgb,var(--green) 35%,transparent)'}">${m}${no?' ✕':' ✓'}</span>`;}).join('')}</div>`:'';
+  let antes='';
+  const prev=segPrevias(c,v);
+  for(let i=prev.length-1;i>=0;i--){const s=(prev[i].seguim||[]).find(x=>segMisma(x,e));if(s){if(s.ayuda)antes=`<div style="font-size:10px;color:var(--text-dim);margin-top:3px">Visita del ${esc(segFecha(prev[i].fecha,true))}: ${esc(s.ayuda)}</div>`;break;}}
+  const habloTxt=e.hablo?`✅ Hablé personalmente${e.habloFecha?' · '+esc(segFecha(e.habloFecha,true)):''}${e.habloDonde?' · '+esc(e.habloDonde):''}`:'⭕ Aún no hablo con esta persona';
+  const sig=[e.ayuda?esc(e.ayuda):'',e.responsable?'Atiende: '+esc(e.responsable):'',e.volver?'Volver antes de: '+esc(segFecha(e.volver,true)):''].filter(Boolean).join(' · ');
+  return `<div class="dcard" style="margin-bottom:9px;${e.regreso?'opacity:.6':''}">
+    <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div style="min-width:0"><div style="font-weight:700;font-size:13px;color:var(--k-fuerte)">${esc(e.nombre)}</div><div style="margin-top:4px;display:flex;gap:5px;flex-wrap:wrap">${segTagsHtml(e,k)}</div></div>
+    <div style="display:flex;gap:4px;flex-shrink:0">${enlacesTel(tel)}<button class="btn btn-o btn-sm" onclick="abrirFichaSeg(${e.id})">✏️</button></div></div>
+    ${chips}
+    <div style="font-size:11px;line-height:1.55;color:var(--text)"><b>Motivo:</b> ${esc(segMotivoTxt(e))}<br>${habloTxt}<br><b>Seguimiento:</b> ${sig||'<span style="color:var(--text-dim)">Sin anotar</span>'}${e.obs?`<br><b>Observaciones:</b> ${esc(e.obs)}`:''}</div>${antes}</div>`;
+}
+function renderSeg(){
+  const box=document.getElementById('seg-box'),v=gv(),c=congActual();if(!box||!v||!c)return;
+  const items=segItems(c,v);
+  const vivos=items.filter(x=>!x.e.regreso);
+  const irr=vivos.filter(x=>x.k.tipo==='Irregular').sort((a,b)=>(b.k.cronico-a.k.cronico)||(b.k.racha-a.k.racha)||a.e.nombre.localeCompare(b.e.nombre,'es'));
+  const ina=vivos.filter(x=>x.k.tipo!=='Irregular').sort((a,b)=>(a.k.tipo===b.k.tipo?0:a.k.tipo==='Nuevo inactivo'?-1:1)||a.e.nombre.localeCompare(b.e.nombre,'es'));
+  const reg=items.filter(x=>x.e.regreso);
+  const nNuevos=ina.filter(x=>x.k.tipo==='Nuevo inactivo').length,nTiempo=ina.length-nNuevos;
+  const nCron=irr.filter(x=>x.k.cronico).length,nSin=vivos.filter(x=>!x.e.hablo).length;
+  const chips=[
+    irr.length?segTag(irr.length+(irr.length===1?' irregular':' irregulares'),'gold'):'',
+    nNuevos?segTag(nNuevos+(nNuevos===1?' nuevo inactivo':' nuevos inactivos'),'danger'):'',
+    nTiempo?segTag(nTiempo+(nTiempo===1?' inactivo de tiempo':' inactivos de tiempo'),'purple'):'',
+    nCron?segTag(nCron+(nCron===1?' crónico':' crónicos'),'danger'):'',
+    nSin?segTag(nSin+' sin hablar','aero-glow'):'',
+    reg.length?segTag(reg.length+(reg.length===1?' regresó':' regresaron'),'green'):''
+  ].filter(Boolean).join('');
+  const a=v.analisis||{},avisos=[];
+  const comp=(nombre,arriba,aqui,plural)=>{
+    const n=segNum(arriba);if(n===null||n===aqui)return;
+    avisos.push(n>aqui?`Arriba capturaste <b>${n} ${plural}</b> y aquí hay <b>${aqui}</b>. Faltan ${n-aqui} por anotar.`:`Arriba capturaste <b>${n} ${plural}</b> y aquí hay <b>${aqui}</b>. Hay ${aqui-n} de más.`);
+  };
+  comp('irregulares',a.irregulares,irr.length,'irregulares');
+  comp('inactivos',a.inactivos,ina.length,'inactivos');
+  const seccion=(t,arr)=>arr.length?`<div class="slbl" style="margin-top:10px">${t}</div>${arr.map(x=>segFilaHtml(c,v,x.e,x.k)).join('')}`:'';
+  box.innerHTML=`<div class="card"><div class="ct" style="color:var(--danger)">🫶 Seguimiento de irregulares e inactivos</div>
+    ${chips?`<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px">${chips}</div>`:'<div style="font-size:10.5px;color:var(--text-dim);margin-bottom:8px">Aún no hay nadie anotado en esta visita.</div>'}
+    ${avisos.map(t=>`<div style="font-size:10.5px;line-height:1.5;padding:7px 9px;border-radius:8px;margin-bottom:6px;color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent);border:1px solid color-mix(in srgb,var(--gold) 40%,transparent)">⚠️ ${t}</div>`).join('')}
+    ${seccion('Irregulares (1 a 5 meses sin informar)',irr)}${seccion('Inactivos',ina)}${seccion('Ya regresaron a informar',reg)}
+    <div style="display:flex;gap:6px;margin-top:6px"><button class="btn btn-p btn-sm" style="flex:1;justify-content:center" onclick="abrirSegPick()">＋ Desde contactos</button><button class="btn btn-o btn-sm" style="flex:1;justify-content:center" onclick="traerSeg()">📋 Traer de la visita anterior</button></div></div>`;
+}
+
+/* ── Elegir contacto ── */
+function abrirSegPick(){
+  document.getElementById('segp-buscar').value='';renderSegPick();
+  document.getElementById('modal-seg-pick').classList.add('open');
+}
+function cerrarSegPick(){document.getElementById('modal-seg-pick').classList.remove('open');}
+function renderSegPick(){
+  const list=document.getElementById('segp-list'),c=congActual(),v=gv();if(!list||!c||!v)return;
+  const q=sinAcentos(document.getElementById('segp-buscar').value);
+  const cts=(c.contactos||[]).slice().sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||'','es')).filter(ct=>!q||sinAcentos((ct.nombre||'')+' '+(ct.telefono||'')).includes(q));
+  list.innerHTML=!(c.contactos||[]).length?'<div style="font-size:11px;color:var(--text-dim);padding:6px 2px 10px">Esta congregación aún no tiene contactos. Puedes escribir el nombre a mano.</div>':
+    !cts.length?'<div style="font-size:11px;color:var(--text-dim);padding:6px 2px 10px">Nadie coincide con la búsqueda.</div>':
+    cts.map(ct=>{const ya=(v.seguim||[]).some(s=>!s.regreso&&segMisma(s,{nombre:ct.nombre,contactoId:ct.id}));
+      return `<div class="vi" style="justify-content:space-between;gap:8px;${ya?'opacity:.55':''}"><div style="min-width:0"><div style="font-weight:700;font-size:12.5px;color:var(--k-fuerte)">${esc(ct.nombre)}</div><div style="font-size:10.5px;color:var(--text-dim)">${esc(ct.telefono||'Sin teléfono')}${ya?' · Ya está en la lista':''}</div></div>${ya?'<span style="font-size:11px;color:var(--green)">✔</span>':`<button class="btn btn-p btn-sm" onclick="segAgregar(${ct.id})">Elegir</button>`}</div>`;}).join('');
+}
+function segAgregar(ctId){
+  const v=gv(),c=congActual();if(!v||!c)return;if(!v.seguim)v.seguim=[];
+  const ct=ctId?(c.contactos||[]).find(x=>x.id===ctId):null;
+  const e={id:nuevoId(),nombre:ct?ct.nombre:'',contactoId:ct?ct.id:null,telefono:ct?(ct.telefono||''):'',situacion:'Irregular',meses:[false,false,false,false,false,false],
+    motivo:'Desconocido',motivoDetalle:'',hablo:false,habloFecha:'',habloDonde:'',ayuda:'',responsable:'',volver:'',desde:'',previas:'',obs:'',regreso:false};
+  v.seguim.push(e);save();cerrarSegPick();abrirFichaSeg(e.id);
+}
+function traerSeg(){
+  const v=gv(),c=congActual();if(!v||!c)return;
+  const ant=visitaAnterior(c,v);
+  const base=ant?(ant.seguim||[]).filter(s=>!s.regreso):[];
+  if(!base.length){showToast('⚠️','Nada que traer',ant?'La visita anterior no tiene personas anotadas.':'No hay una visita anterior.');return;}
+  if(!v.seguim)v.seguim=[];let n=0;
+  base.forEach(s=>{
+    if(v.seguim.some(x=>!x.regreso&&segMisma(x,s)))return;
+    v.seguim.push({id:nuevoId(),nombre:s.nombre,contactoId:s.contactoId||null,telefono:s.telefono||'',situacion:s.situacion||'Irregular',meses:[false,false,false,false,false,false],
+      motivo:s.motivo||'Desconocido',motivoDetalle:s.motivoDetalle||'',hablo:false,habloFecha:'',habloDonde:'',ayuda:'',responsable:'',volver:'',desde:s.desde||'',previas:s.previas||'',obs:'',regreso:false});n++;
+  });
+  save();renderSeg();renderDiag();
+  showToast(n?'✅':'ℹ️',n?'Traídos '+n:'Ya estaban todos',n?'Actualiza los meses y marca a quien ya regresó.':'No había nadie nuevo que traer.');
+}
+
+/* ── Ficha de la persona ── */
+function abrirFichaSeg(id){_segId=id;renderFichaSeg();document.getElementById('modal-seg').classList.add('open');}
+function cerrarFichaSeg(){
+  const v=gv(),e=segEntrada(_segId);
+  if(v&&e&&!String(e.nombre||'').trim()){v.seguim=v.seguim.filter(x=>x!==e);save();}
+  document.getElementById('modal-seg').classList.remove('open');_segId=null;renderSeg();renderDiag();
+}
+function setSeg(f,val,redibuja){
+  const e=segEntrada(_segId);if(!e)return;e[f]=val;
+  if(f==='hablo'&&val&&!e.habloFecha)e.habloFecha=fechaLocal();
+  save();if(redibuja)renderFichaSeg();
+}
+function segToggleMes(i){
+  const e=segEntrada(_segId);if(!e)return;if(!e.meses||e.meses.length!==6)e.meses=[false,false,false,false,false,false];
+  e.meses[i]=!e.meses[i];
+  const n=e.meses.filter(Boolean).length;
+  if(e.situacion!=='Inactivo de tiempo'){if(n===6)e.situacion='Nuevo inactivo';else if(n>=1)e.situacion='Irregular';}
+  save();renderFichaSeg();
+}
+function delSeg(){
+  if(!confirm('⚠️ Confirma acción: BORRAR\n\n¿Quitar a esta persona de la lista de esta visita?'))return;
+  const v=gv();v.seguim=v.seguim.filter(x=>x.id!==_segId);save();
+  document.getElementById('modal-seg').classList.remove('open');_segId=null;renderSeg();renderDiag();
+}
+function renderFichaSeg(){
+  const e=segEntrada(_segId),c=congActual(),v=gv(),box=document.getElementById('seg-ficha');if(!e||!c||!v||!box)return;
+  document.getElementById('seg-ficha-titulo').textContent='🫶 Seguimiento'+(e.nombre?' — '+e.nombre:'');
+  const ct=e.contactoId?(c.contactos||[]).find(x=>x.id===e.contactoId):null;
+  const k=segClasif(c,v,e),n=(e.meses||[]).filter(Boolean).length,nombres=segMesesNombres(v);
+  let aviso='';
+  if(e.situacion==='Inactivo de tiempo')aviso='';
+  else if(n===6)aviso='Marcaste 6 de 6 → '+(k.tipo==='Inactivo de tiempo'?'<b>INACTIVO DE TIEMPO</b> (ya aparecía como inactivo en una visita anterior)':'<b>NUEVO INACTIVO</b> (la app lo sugiere sola)');
+  else if(n>=1)aviso='Marcaste '+n+' de 6 → <b>IRREGULAR</b>';
+  const opc=(arr,act)=>arr.map(o=>`<option${o===act?' selected':''}>${esc(o)}</option>`).join('');
+  const esIrr=e.situacion==='Irregular';
+  box.innerHTML=`
+    <div class="field"><label>Nombre</label><input type="text" value="${esc(e.nombre)}" placeholder="Nombre de la persona…" onchange="setSeg('nombre',this.value.trim());document.getElementById('seg-ficha-titulo').textContent='🫶 Seguimiento'+(this.value.trim()?' — '+this.value.trim():'')"/></div>
+    ${ct?`<div style="font-size:11px;color:var(--text-dim);margin:-4px 0 8px">📞 ${esc(ct.telefono||'Sin teléfono')} · del directorio de contactos</div>`:`<div class="field"><label>Teléfono (opcional)</label><input type="tel" value="${esc(e.telefono)}" placeholder="Número…" onchange="setSeg('telefono',this.value)"/></div>`}
+    <div class="slbl">Meses que no informó (toca para marcar)</div>
+    <div style="display:flex;gap:4px;margin:6px 0">${nombres.map((m,i)=>{const no=!!(e.meses||[])[i];return `<button type="button" onclick="segToggleMes(${i})" style="flex:1;text-align:center;font-size:10.5px;padding:6px 0;border-radius:6px;font-weight:700;cursor:pointer;font-family:inherit;${no?'background:color-mix(in srgb,var(--danger) 18%,transparent);color:var(--danger);border:1px solid color-mix(in srgb,var(--danger) 45%,transparent)':'background:color-mix(in srgb,var(--green) 12%,transparent);color:var(--green);border:1px solid color-mix(in srgb,var(--green) 35%,transparent)'}">${m}${no?' ✕':' ✓'}</button>`;}).join('')}</div>
+    ${aviso?`<div style="font-size:10.5px;padding:6px 9px;border-radius:8px;margin-bottom:9px;color:var(--danger);background:color-mix(in srgb,var(--danger) 13%,transparent);border:1px solid color-mix(in srgb,var(--danger) 40%,transparent)">${aviso}</div>`:''}
+    <div class="grid2"><div class="field"><label>Situación</label><select onchange="setSeg('situacion',this.value,true)">${opc(SEG_SIT,e.situacion)}</select></div>
+      ${esIrr?`<div class="field"><label>Visitas antes de la app como irregular</label><input type="number" min="0" value="${esc(e.previas)}" placeholder="0" onchange="setSeg('previas',this.value,true)"/></div>`:`<div class="field"><label>Inactivo desde (solo si ya lo era)</label><input type="text" value="${esc(e.desde)}" placeholder="Año aprox." onchange="setSeg('desde',this.value.trim(),true)"/></div>`}</div>
+    <div style="font-size:10.5px;color:var(--text-dim);margin:-4px 0 9px">La app lo mostrará como: <b style="color:var(--text)">${esc(e.regreso?'Regresó a informar':k.tipo+(k.tipo==='Irregular'?(k.cronico?' · CRÓNICO ('+k.racha+'.ª visita seguida)':' · '+k.racha+'.ª vez'):(k.texto?' · '+k.texto:'')))}</b></div>
+    <div class="grid2"><div class="field"><label>Motivo</label><select onchange="setSeg('motivo',this.value)">${opc(SEG_MOTIVOS,e.motivo||'Desconocido')}</select></div><div class="field"><label>Detalle del motivo</label><input type="text" value="${esc(e.motivoDetalle)}" placeholder="Opcional…" onchange="setSeg('motivoDetalle',this.value)"/></div></div>
+    <label class="chk-item ${e.hablo?'checked':''}" style="margin:0 0 8px"><input type="checkbox" ${e.hablo?'checked':''} onchange="setSeg('hablo',this.checked,true)"/><span style="font-size:12px;font-weight:700;color:var(--text)">✅ Hablé personalmente con esta persona</span></label>
+    <div class="grid2"><div class="field"><label>¿Cuándo?</label><input type="date" value="${esc(e.habloFecha)}" onchange="setSeg('habloFecha',this.value)"/></div><div class="field"><label>¿Dónde / cómo?</label><input type="text" value="${esc(e.habloDonde)}" placeholder="En su casa, llamada…" onchange="setSeg('habloDonde',this.value)"/></div></div>
+    <div class="field"><label>Ayuda y siguiente paso</label><textarea class="autogrow" rows="2" placeholder="Qué ayuda se le va a dar…" oninput="autoGrow(this)" onchange="setSeg('ayuda',this.value)">${esc(e.ayuda)}</textarea></div>
+    <div class="grid2"><div class="field"><label>Quién la atiende</label><input type="text" value="${esc(e.responsable)}" placeholder="Nombre…" onchange="setSeg('responsable',this.value)"/></div><div class="field"><label>Volver a verla antes de</label><input type="date" value="${esc(e.volver)}" onchange="setSeg('volver',this.value)"/></div></div>
+    <div class="field"><label>Observaciones adicionales</label><textarea class="autogrow" rows="3" placeholder="Cualquier otro dato que ayude a darle seguimiento…" oninput="autoGrow(this)" onchange="setSeg('obs',this.value)">${esc(e.obs)}</textarea></div>
+    <label class="chk-item ${e.regreso?'checked':''}" style="margin:0 0 10px"><input type="checkbox" ${e.regreso?'checked':''} onchange="setSeg('regreso',this.checked,true)"/><span style="font-size:11.5px;font-weight:400;color:var(--text)">🎉 Ya regresó a informar (deja de contar como irregular o inactivo)</span></label>
+    <div style="display:flex;gap:6px"><button class="btn btn-s" style="flex:1;justify-content:center" onclick="cerrarFichaSeg()">💾 Guardar</button><button class="btn btn-d btn-sm" onclick="delSeg()">✕ Quitar</button></div>`;
+  growAll(box);
+}
+
+/* En el informe (PDF, Word y vista previa) */
+function bloquesSeg(c,v){
+  const items=segItems(c,v);if(!items.length)return[];
+  const nombres=segMesesNombres(v);
+  const sit=({e,k})=>e.regreso?'Regresó a informar':k.tipo==='Irregular'?'Irregular · '+(k.cronico?'CRÓNICO ('+k.racha+'.ª visita seguida)':k.racha+'.ª vez'):k.tipo+(k.texto?' ('+k.texto.replace('≈','aprox.')+')':'');
+  const orden=x=>x.e.regreso?3:x.k.tipo==='Irregular'?(x.k.cronico?0:1):2;
+  const rows=items.slice().sort((a,b)=>orden(a)-orden(b)||a.e.nombre.localeCompare(b.e.nombre,'es')).map(x=>{
+    const e=x.e,ms=nombres.filter((_,i)=>(e.meses||[])[i]).join(', ');
+    const sig=[e.ayuda,e.responsable?'Atiende: '+e.responsable:'',e.volver?'Volver antes de: '+segFecha(e.volver,true):'',e.obs?'Obs.: '+e.obs:''].filter(Boolean).join(' · ');
+    return[e.nombre||'—',sit(x),ms||'—',segMotivoTxt(e),e.hablo?'Sí'+(e.habloFecha?' ('+segFecha(e.habloFecha,true)+')':''):'No',sig||'—'];
+  });
+  return[{t:'h',text:'Seguimiento de irregulares e inactivos',alto:100},{t:'table',head:['Nombre','Situación','Meses sin informar','Motivo','Habló','Seguimiento y notas'],rows,align:['left','left','left','left','center','left']}];
 }
 
 /* ══ NAV ══ */
@@ -1730,8 +1989,9 @@ function renderAnalisis(v){
   </div><div class="prom-box" style="margin-top:8px"><div style="grid-column:span 2"><div class="pv" style="color:var(--gold);font-size:28px">${suma||'—'}</div><div class="pl">Total combinado</div></div></div>`;
   wrap.appendChild(tc);save();
   renderDiag();
+  renderSeg();
 }
-function setAna(k,val){const v=gv();if(!v)return;v.analisis[k]=val;save();renderDiag();}
+function setAna(k,val){const v=gv();if(!v)return;v.analisis[k]=val;save();renderDiag();renderSeg();}
 function ultimoConDato(arr,campo){if(!arr)return'';for(let i=arr.length-1;i>=0;i--){if(arr[i][campo]!==''&&arr[i][campo]!=null)return arr[i][campo];}return'';}
 
 /* ══ FIX #2: STATS — solo congregaciones con datos para la visita seleccionada ══ */
