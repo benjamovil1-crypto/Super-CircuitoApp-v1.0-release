@@ -14,7 +14,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
-<title>Super CircuitoApp — Vista Edition v9.6</title>
+<title>Super CircuitoApp — Vista Edition v10.0</title>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
 :root{
@@ -342,7 +342,7 @@ html[data-tema="claro"] .sec-toggle:hover{background:rgba(29,78,216,.06);}
     <div class="topbar-inner">
       <div class="topbar-logo">
         <div class="logo-icon">🔵</div>
-        <div><div>SUPER CIRCUITO APP</div><div class="logo-sub">Vista Edition v9.6</div></div>
+        <div><div>SUPER CIRCUITO APP</div><div class="logo-sub">Vista Edition v10.0</div></div>
       </div>
       <button class="gemini-btn" onclick="openGemini()"><span style="font-size:12px">✨</span> Gemini IA</button>
       <div class="sdot" id="sdot"></div>
@@ -350,11 +350,16 @@ html[data-tema="claro"] .sec-toggle:hover{background:rgba(29,78,216,.06);}
   </div>
 
   <div class="content">
-    <!-- HOME -->
-    <div class="page active" id="page-home">
+    <!-- INICIO (v10.0) -->
+    <div class="page active" id="page-inicio">
       <div id="circ-head" onclick="showPage('ajustes')" style="display:none;padding:13px 0 0;cursor:pointer"><div id="circ-sigla" style="font-size:25px;font-weight:700;letter-spacing:2px;color:var(--gold)"></div><div id="circ-desde" style="font-size:10.5px;color:var(--text-dim)"></div></div>
+      <div id="ini-wrap"></div>
+    </div>
+
+    <!-- CONGREGACIONES -->
+    <div class="page" id="page-home">
       <div class="ph"><div><div class="pt">Congregaciones</div><div class="ps" id="cong-lbl">0 congregaciones</div></div><button class="btn btn-p btn-sm" onclick="openModal()">＋ Nueva</button></div>
-      <div style="display:flex;gap:6px;margin-bottom:8px"><input type="text" id="buscar-cong" placeholder="🔍 Buscar congregación o ciudad…" oninput="filtrarCongs()" style="flex:1;min-width:0"/><button class="btn btn-o btn-sm" style="white-space:nowrap" onclick="abrirCircuitoOrad()">🎤 Oradores</button></div>
+      <div style="display:flex;gap:6px;margin-bottom:8px"><input type="text" id="buscar-cong" placeholder="🔍 Buscar congregación o ciudad…" oninput="filtrarCongs()" style="flex:1;min-width:0"/></div>
       <div style="display:flex;align-items:center;gap:7px;margin-bottom:8px">
         <span style="font-size:10px;color:var(--text-dim);white-space:nowrap">Ordenar:</span>
         <select id="sort-congs" style="flex:1;font-size:11px" onchange="saveSortPref();renderHome()">
@@ -563,6 +568,7 @@ html[data-tema="claro"] .sec-toggle:hover{background:rgba(29,78,216,.06);}
 
     <!-- REPORTES -->
     <div class="page" id="page-reportes">
+      <div class="ftabs" style="margin:12px 0 10px"><div class="tp active" style="flex:1;text-align:center" onclick="showPage('reportes')">📄 REPORTES</div><div class="tp " style="flex:1;text-align:center" onclick="showPage('respaldo')">🗄️ RESPALDO</div></div>
       <div class="ph"><div><div class="pt">Reportes</div><div class="ps">Exporta y genera informes</div></div></div>
       <div class="card"><div class="ct" style="color:var(--k-rosa)">Resumen de una visita</div>
         <div class="field"><label>Congregación</label><select id="rep-cong" onchange="repLoadVisitas()"><option value="">Selecciona congregación…</option></select></div>
@@ -580,7 +586,8 @@ html[data-tema="claro"] .sec-toggle:hover{background:rgba(29,78,216,.06);}
 
     <!-- RESPALDO -->
     <div class="page" id="page-respaldo">
-      <div class="ph"><div><div class="pt">Respaldo</div><div class="ps">Exporta e importa tus datos</div></div><button class="btn btn-o" style="width:40px;height:40px;justify-content:center;font-size:19px;padding:0" onclick="showPage('ajustes')" title="Ajustes" aria-label="Ajustes">⚙️</button></div>
+      <div class="ftabs" style="margin:12px 0 10px"><div class="tp " style="flex:1;text-align:center" onclick="showPage('reportes')">📄 REPORTES</div><div class="tp active" style="flex:1;text-align:center" onclick="showPage('respaldo')">🗄️ RESPALDO</div></div>
+      <div class="ph"><div><div class="pt">Respaldo</div><div class="ps">Exporta e importa tus datos</div></div></div>
       <div class="card"><div class="ct" style="color:var(--green)">📤 Exportar respaldo</div>
         <p style="font-size:11.5px;color:var(--text-dim);line-height:1.7;margin-bottom:12px">Guarda un archivo <strong style="color:var(--text)">.json</strong> con toda tu información en la carpeta <strong style="color:var(--text)">Descargas</strong> de tu teléfono, o envíalo por WhatsApp o Drive.</p>
         <div style="background:var(--k-caja);border:1px solid var(--k-caja-borde);border-radius:6px;padding:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:12px;font-weight:700;color:var(--text)" id="bk-resumen">—</div><div style="font-size:9.5px;color:var(--text-dim);margin-top:2px" id="bk-fecha">—</div></div><div style="font-size:24px">🗄️</div></div>
@@ -610,7 +617,7 @@ html[data-tema="claro"] .sec-toggle:hover{background:rgba(29,78,216,.06);}
 
     <!-- AJUSTES -->
     <div class="page" id="page-ajustes">
-      <div class="ph"><div><div class="pt">Ajustes</div><div class="ps">Circuito e información</div></div><button class="btn btn-o btn-sm" onclick="showPage('respaldo')">◀ Volver</button></div>
+      <div class="ph"><div><div class="pt">Ajustes</div><div class="ps">Circuito e información</div></div><button class="btn btn-o btn-sm" onclick="showPage('inicio')">◀ Volver</button></div>
       <div class="card"><div class="ct">🗺️ Mi circuito</div>
         <div class="grid2"><div class="field"><label>Sigla del circuito</label><input type="text" id="aj-sigla" placeholder="CHS-45" maxlength="12" autocapitalize="characters"/></div><div class="field"><label>Asignado desde</label><input type="date" id="aj-desde"/></div></div>
         <button class="btn btn-p" style="width:100%;justify-content:center" onclick="guardarCircuito()">💾 Guardar</button>
@@ -634,22 +641,37 @@ html[data-tema="claro"] .sec-toggle:hover{background:rgba(29,78,216,.06);}
       <div class="card"><div class="ct" style="color:var(--purple)">👤 Desarrollador</div>
         <div style="font-size:14px;font-weight:700;color:var(--k-fuerte)">Benjamín</div>
         <div style="font-size:11px;color:var(--text-dim);line-height:1.8">Diseño y desarrollo<br/>📧 <a href="mailto:benjamovil1@gmail.com" style="color:var(--aero-bright)">benjamovil1@gmail.com</a></div>
-        <div style="font-size:10px;color:var(--aero-glow);margin-top:6px">Super CircuitoApp · Vista Edition v9.6</div>
+        <div style="font-size:10px;color:var(--aero-glow);margin-top:6px">Super CircuitoApp · Vista Edition v10.0</div>
       </div>
       <div class="card" style="border-color:rgba(255,96,96,0.4)"><div class="ct" style="color:var(--danger)">⚠️ Cambio de circuito</div>
         <div style="font-size:11px;color:var(--text-dim);line-height:1.6;margin-bottom:9px">Guarda un respaldo final y borra las congregaciones de tu circuito actual.</div>
         <button class="btn btn-d" style="width:100%;justify-content:center" onclick="abrirReinicio()">🔄 Empezar un circuito nuevo</button>
       </div>
     </div>
+
+    <!-- ESCUELAS (v10.0) -->
+    <div class="page" id="page-escuelas"><div id="esc-wrap"></div></div>
+
+    <!-- ASAMBLEAS (v10.0) -->
+    <div class="page" id="page-asambleas"><div id="asm-wrap"></div></div>
+
+    <!-- VACACIONES (v10.0) -->
+    <div class="page" id="page-vacaciones"><div id="vac-wrap"></div></div>
+
+    <!-- RUTA (v10.0) -->
+    <div class="page" id="page-ruta"><div id="ruta-wrap"></div></div>
   </div>
 
   <nav class="nav-bottom">
-    <button class="nb active" id="nav-home"     onclick="showPage('home')"><span class="ni">🏘️</span>Inicio</button>
-    <button class="nb"        id="nav-stats"    onclick="showPage('stats')"><span class="ni">📊</span>Estadísticas</button>
-    <button class="nb"        id="nav-reportes" onclick="showPage('reportes')"><span class="ni">📄</span>Reportes</button>
-    <button class="nb"        id="nav-respaldo" onclick="showPage('respaldo')"><span class="ni">🗄️</span>Respaldo</button>
+    <button class="nb active" id="nav-inicio"   onclick="showPage('inicio')"><span class="ni">🏠</span>Inicio</button>
+    <button class="nb"        id="nav-home"     onclick="showPage('home')"><span class="ni">🏘️</span>Congregac.</button>
+    <button class="nb"        id="nav-stats"    onclick="showPage('stats')"><span class="ni">📊</span>Estadíst.</button>
+    <button class="nb"        id="nav-reportes" onclick="showPage('reportes')"><span class="ni">🗄️</span>Rep. y resp.</button>
   </nav>
 </div>
+
+<!-- MODAL GENÉRICO (v10.0) -->
+<div class="mo" id="modal-x"><div class="modal"><div class="modal-titlebar"><div class="modal-title" id="x-tit"></div><button class="btn btn-o btn-sm" style="padding:2px 8px" onclick="xCerrar()">✕</button></div><div class="modal-body" id="x-body"></div></div></div>
 
 <!-- MODAL: NUEVA CONG -->
 <div class="mo" id="modal">
@@ -890,7 +912,7 @@ function save(){
   try{localStorage.setItem(SK,json!==null?json:JSON.stringify(data));localStorage.setItem('sca_ts',_ts);}
   catch(e){_lastSaveJSON=null;console.error('No se pudo guardar:',e);showToast('❌','No se pudo guardar','El almacenamiento del teléfono está lleno o bloqueado. Saca un respaldo.');}
   const d=document.getElementById('sdot');d.classList.add('on');setTimeout(()=>d.classList.remove('on'),1200);
-  if(window.guardarEnLaNube){window.guardarEnLaNube({congregaciones:data.congregaciones,_ts});}
+  if(window.guardarEnLaNube){window.guardarEnLaNube(Object.assign({congregaciones:data.congregaciones,_ts},xNubeObj()));}
 
   actualizarWidgetNativo();
 }
@@ -1624,12 +1646,1316 @@ function bloquesSeg(c,v){
   return[{t:'h',text:'Seguimiento de irregulares e inactivos',alto:100},{t:'table',head:['Nombre','Situación','Meses sin informar','Motivo','Habló','Seguimiento y notas'],rows,align:['left','left','left','left','center','left']}];
 }
 
+/* ═══════════════════════════════════════════════════════
+   v10.0 — INICIO NUEVO, ESCUELAS, ASAMBLEAS, VACACIONES Y RUTA
+   Todo se guarda dentro de data (data.vac, data.asam, data.esc, data.ruta):
+   entra solo en el respaldo y se sincroniza con la nube (campo v10).
+   ═══════════════════════════════════════════════════════ */
+const X_MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const X_MES3=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const X_DIA=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+let _volverA=null;
+
+/* ── Fechas (siempre como texto AAAA-MM-DD, a mediodía para evitar saltos de horario) ── */
+function xD(s){if(!s)return null;const p=String(s).split('-').map(Number);if(p.length<3||isNaN(p[0])||isNaN(p[1])||isNaN(p[2]))return null;return new Date(p[0],p[1]-1,p[2],12,0,0);}
+function xS(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function xSuma(s,n){const d=xD(s);if(!d)return '';d.setDate(d.getDate()+n);return xS(d);}
+function xDias(a,b){const x=xD(a),y=xD(b);if(!x||!y)return 0;return Math.round((y-x)/86400000);}
+function xLunes(s){const d=xD(s);if(!d)return '';d.setDate(d.getDate()-((d.getDay()+6)%7));return xS(d);}
+function xCorta(s){const d=xD(s);return d?d.getDate()+' '+X_MES3[d.getMonth()]:'';}
+function xCortaA(s){const d=xD(s);return d?d.getDate()+' '+X_MES3[d.getMonth()]+' '+d.getFullYear():'';}
+function xLarga(s){const d=xD(s);return d?X_DIA[d.getDay()]+' '+d.getDate()+' de '+X_MES[d.getMonth()]+' de '+d.getFullYear():'';}
+function xCap(s){s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1);}
+function xRango(a,b){
+  if(!a)return '';if(!b||b===a)return xCap(xLarga(a));
+  const d=xD(a),e=xD(b);
+  if(d.getMonth()===e.getMonth()&&d.getFullYear()===e.getFullYear())return d.getDate()+' – '+e.getDate()+' de '+X_MES[e.getMonth()]+' de '+e.getFullYear();
+  return xCortaA(a)+' – '+xCortaA(b);
+}
+function xRangoCorto(a,b){
+  if(!a)return '';if(!b||b===a)return xCorta(a);
+  const d=xD(a),e=xD(b);
+  return d.getMonth()===e.getMonth()?d.getDate()+'–'+e.getDate()+' '+X_MES3[e.getMonth()]:xCorta(a)+'–'+xCorta(b);
+}
+function xN(v){const n=parseFloat(v);return isNaN(n)?0:n;}
+function xV(id){const e=document.getElementById(id);return e?e.value:'';}
+function xTag(t,c){return segTag(t,c);}
+function xBarra(pct,c){return `<div class="bar-track" style="height:9px"><div class="bar-fill" style="width:${Math.max(0,Math.min(100,pct))}%;background:var(--${c});min-width:0"></div></div>`;}
+
+/* ── Datos nuevos: se crean solos y toleran respaldos viejos que no los traen ── */
+function xDatos(){
+  if(!data.vac||typeof data.vac!=='object')data.vac={};
+  if(!data.vac.anios||typeof data.vac.anios!=='object')data.vac.anios={};
+  if(!Array.isArray(data.vac.periodos))data.vac.periodos=[];
+  if(!Array.isArray(data.vac.ajustes))data.vac.ajustes=[];
+  if(!Array.isArray(data.asam))data.asam=[];
+  if(!data.esc||typeof data.esc!=='object')data.esc={};
+  ['prec','kmr'].forEach(k=>{
+    if(!data.esc[k]||typeof data.esc[k]!=='object')data.esc[k]={};
+    if(!Array.isArray(data.esc[k].clases))data.esc[k].clases=[];
+  });
+  if(!Array.isArray(data.ruta))data.ruta=[];
+}
+/* Nube: los datos nuevos viajan en un solo texto, así un borrado también se sincroniza */
+function xExtrasNube(){
+  xDatos();const o={};['vac','asam','esc','ruta'].forEach(k=>{if(data[k]!==undefined)o[k]=data[k];});
+  return JSON.stringify(o);
+}
+/* Qué se agrega al subir a la nube: nada mientras no haya datos nuevos (así no pisa los de otro equipo con vacío) */
+function xNubeObj(){
+  xDatos();
+  const V=data.vac,hay=Object.keys(V.anios).length||V.periodos.length||V.ajustes.length||data.asam.length||data.esc.prec.clases.length||data.esc.kmr.clases.length||data.ruta.length;
+  try{if(hay)localStorage.setItem('sca_v10_activo','1');else if(!localStorage.getItem('sca_v10_activo'))return {};}catch(e){if(!hay)return {};}
+  return {v10:xExtrasNube()};
+}
+function xAplicarNube(s){
+  if(typeof s!=='string')return;
+  try{const o=JSON.parse(s);['vac','asam','esc','ruta'].forEach(k=>{if(o[k]!==undefined)data[k]=o[k];});}catch(e){console.error('Datos v10 de la nube:',e);}
+  try{xRefrescar();}catch(e){}
+}
+function xRefrescar(){
+  const act=document.querySelector('.page.active');if(!act)return;
+  const f={inicio:renderInicio,vacaciones:renderVacaciones,asambleas:renderAsambleas,escuelas:renderEscuelas,ruta:renderRuta}[act.id.replace('page-','')];
+  if(f)f();
+}
+
+/* ── Ventana emergente genérica ── */
+function xAbrir(titulo,html){document.getElementById('x-tit').textContent=titulo;document.getElementById('x-body').innerHTML=html;document.getElementById('modal-x').classList.add('open');}
+function xCerrar(){document.getElementById('modal-x').classList.remove('open');}
+
+/* ── Piezas de diseño reutilizadas ── */
+function xHdr(titulo,sub,volver,extra){
+  return `<div class="ph"><div style="display:flex;gap:9px;align-items:center;min-width:0"><button class="btn btn-o btn-sm" style="padding:6px 10px" onclick="${volver}">‹</button><div style="min-width:0"><div class="pt">${titulo}</div><div class="ps">${sub||''}</div></div></div>${extra||''}</div>`;
+}
+function xChips(arr,act,fn){
+  return `<div style="display:flex;gap:6px;margin:2px 0 10px;flex-wrap:wrap">${arr.map(x=>`<div class="tp ${String(x.id)===String(act)?'active':''}" style="padding:6px 14px;font-size:11.5px;border:1px solid var(--k-linea)" onclick="${fn}('${x.id}')">${x.t}</div>`).join('')}</div>`;
+}
+function xTile(n,l,c,d){
+  return `<div class="sbox" style="text-align:center;padding:10px 6px"><div style="font-size:24px;font-weight:700;color:var(--${c})">${n}</div><div style="font-size:9.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--text-dim);margin-top:2px">${l}</div>${d?`<div style="font-size:10px;margin-top:3px;color:var(--text-dim)">${d}</div>`:''}</div>`;
+}
+function xFila(ico,t,s,der,fn,color){
+  return `<div class="vi" style="justify-content:space-between;gap:8px${fn?';cursor:pointer':''}"${fn?` onclick="${fn}"`:''}><div style="display:flex;gap:9px;align-items:center;min-width:0"><span style="font-size:17px">${ico}</span><div style="min-width:0"><div style="font-size:12px;font-weight:700;color:var(--k-fuerte)">${t}</div>${s?`<div style="font-size:10px;color:var(--text-dim)">${s}</div>`:''}</div></div>${der?`<span style="font-weight:700;font-size:13px;color:var(--${color||'gold'})">${der}</span>`:(fn?'<span style="color:var(--text-dim);font-size:16px">›</span>':'')}</div>`;
+}
+function xCampo(l,val,on,tipo,extra){
+  return `<div class="field"><label>${l}</label><input type="${tipo||'text'}" value="${esc(val)}" placeholder="${esc(l)}" ${extra||''} onchange="${on}"/></div>`;
+}
+/* Exportar a PDF/Word con el mismo visor que los reportes */
+function xExportar(titulo,sub,blocks,prefijo,nombre){
+  const cuerpo=bloquesAHtml(blocks.filter(b=>b.t==='h'||b.t==='p'||b.t==='table'));
+  _printHTML=`<div style="font-family:Segoe UI,Tahoma,sans-serif;color:#1a1a2e;padding:20px;font-size:13px"><h2 style="font-size:18px;color:#0d1b4b;margin-bottom:3px">${esc(titulo)}</h2><p style="color:#666;margin-bottom:16px">${esc(sub||'')}</p>${cuerpo}<p style="font-size:9.5px;color:#aaa;text-align:center;margin-top:20px;border-top:1px solid #eee;padding-top:8px">Super CircuitoApp · ${new Date().toLocaleDateString('es-MX',{year:'numeric',month:'long',day:'numeric'})}</p></div>`;
+  _printBlocks=[{t:'title',text:titulo},{t:'sub',text:sub||''}].concat(blocks);
+  _printNombre=nombreArchivo(prefijo,nombre||'',fechaLocal());
+  doPrint();
+}
+
+/* ── Choques de fechas entre visitas, asambleas, escuelas, vacaciones y otras fechas ── */
+function xEventos(desde,hasta){
+  xDatos();
+  const out=[];
+  const tocan=(a,b)=>a&&b&&a<=hasta&&b>=desde;
+  rutVisitasTodas().forEach(v=>{const a=v.semana,b=xSuma(v.semana,6);if(tocan(a,b))out.push({tipo:'visita',desde:a,hasta:b,titulo:v.cong.nombre,det:'Visita',ref:v});});
+  data.asam.forEach(a=>{if(!a.fecha)return;const n=(ASM_TIPOS[a.tipo]||{dias:1}).dias;const b=xSuma(a.fecha,n-1);if(tocan(a.fecha,b))out.push({tipo:'asamblea',desde:a.fecha,hasta:b,titulo:(ASM_TIPOS[a.tipo]||{c:'Asamblea'}).c,det:'Asamblea',ref:a});});
+  [['prec',6],['kmr',5]].forEach(([t,n])=>data.esc[t].clases.forEach(cl=>{if(cl.archivada)return;const fs=t==='prec'?[cl.inicio].concat(Object.keys(cl.ini2||{}).map(k=>cl.ini2[k])):[cl.fecha];fs.forEach(f=>{if(!f)return;const b=xSuma(f,n-1);if(tocan(f,b))out.push({tipo:'escuela',desde:f,hasta:b,titulo:ESC_T[t].n,det:'Escuela',ref:{t,cl}});});}));
+  data.vac.periodos.forEach(p=>{if(tocan(p.desde,p.hasta))out.push({tipo:'vacaciones',desde:p.desde,hasta:p.hasta,titulo:'Vacaciones',det:p.estado==='confirmada'?'Confirmada':'Tentativa',ref:p});});
+  data.ruta.forEach(r=>{if(r.tipo!=='otra')return;const a=r.desde||r.semana,b=r.hasta||a;if(tocan(a,b))out.push({tipo:'otra',desde:a,hasta:b,titulo:r.titulo||'Otra fecha',det:'Otra fecha',ref:r});});
+  return out;
+}
+function xChoqueAviso(desde,hasta,propio){
+  if(!desde)return;
+  const hasta2=hasta||desde;
+  const lista=xEventos(desde,hasta2).filter(e=>e.ref!==propio&&!(propio&&e.ref&&e.ref.cl===propio)&&!(e.tipo==='escuela'&&e.ref.cl===propio));
+  if(!lista.length)return;
+  const txt=lista.slice(0,3).map(e=>(e.tipo==='visita'?'visita a '+e.titulo:e.titulo.toLowerCase())+' ('+xRangoCorto(e.desde,e.hasta)+')').join(', ');
+  showToast('⚠️','Esas fechas coinciden','Esa semana ya tienes: '+txt+'.');
+}
+
+/* ── Respaldo: se guarda también la marca de tiempo para saber cuántos días han pasado ── */
+function iniRespaldoDias(){
+  let t=parseInt(localStorage.getItem('sca_ultimo_respaldo_ts'))||0;
+  if(!t){const m=(localStorage.getItem('sca_ultimo_respaldo_ok')||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)t=new Date(+m[3],+m[2]-1,+m[1]).getTime();}
+  if(!t)return null;
+  return Math.max(0,Math.floor((Date.now()-t)/86400000));
+}
+
+/* ═══ INICIO ═══ */
+function iniNums(v){
+  if(!v)return null;const a=v.analisis||{};
+  return{pub:xN(a.regulares)+xN(a.irregulares),irr:xN(a.irregulares),cur:xN(a.tcPublicadores||ultimoConDato(v.act,'cursos'))+xN(a.tcAuxiliares)+xN(a.tcRegulares||ultimoConDato(v.prec,'cursos'))};
+}
+function iniResumen(){
+  const r={n:0,pub:0,irr:0,cur:0,m:0,dp:0,di:0,dc:0};
+  data.congregaciones.forEach(c=>{
+    const vs=visitasOrd(c),a=iniNums(vs[vs.length-1]);if(!a)return;
+    r.n++;r.pub+=a.pub;r.irr+=a.irr;r.cur+=a.cur;
+    const b=vs.length>1?iniNums(vs[vs.length-2]):null;
+    if(b){r.m++;r.dp+=a.pub-b.pub;r.di+=a.irr-b.irr;r.dc+=a.cur-b.cur;}
+  });
+  return r;
+}
+function iniDelta(d,m){
+  if(!m)return '';
+  return d>0?'▲ '+d+' vs. antes':d<0?'▼ '+(-d)+' vs. antes':'= igual que antes';
+}
+function iniSemana(){
+  const hoy=fechaLocal(),lun=xLunes(hoy),dom=xSuma(lun,6);
+  let c=data.congregaciones.find(x=>x.enCurso),aqui=!!c;
+  if(!c)c=data.congregaciones.find(x=>x.fecha&&x.fecha>=lun&&x.fecha<=dom)||null;
+  const vis=rutVisitasTodas().filter(v=>v.semana>=lun).sort((a,b)=>a.semana<b.semana?-1:a.semana>b.semana?1:0);
+  const semC=c?xLunes(c.fecha||hoy):lun;
+  const sig=vis.find(v=>v.semana>semC&&(!c||v.cong.id!==c.id))||(!c?vis[0]:null)||null;
+  return{c,aqui,sig,hoy};
+}
+function iniEnDias(f,hoy){const n=xDias(hoy,f);return n===0?'hoy':n===1?'mañana':n>1?'en '+n+' días':'hace '+(-n)+' días';}
+function iniAsambleasProx(){
+  xDatos();const hoy=fechaLocal();
+  return data.asam.filter(a=>a.fecha).map(a=>({a,fin:xSuma(a.fecha,(ASM_TIPOS[a.tipo]||{dias:1}).dias-1)})).filter(x=>x.fin>=hoy).sort((p,q)=>p.a.fecha<q.a.fecha?-1:1).slice(0,4);
+}
+function iniPendientes(){
+  xDatos();
+  const hoy=fechaLocal();
+  let salon=0,salonC=0,cron=0,cronC=0,nomb=0,nombC=0;
+  data.congregaciones.forEach(c=>{
+    const s=(c.pendSalon||[]).filter(p=>p.prioridad==='Alta'&&p.estado!=='Hecho'&&(p.detalle||p.area)).length;
+    if(s){salon+=s;salonC++;}
+    const vs=visitasOrd(c),u=vs[vs.length-1];
+    if(u){const k=segItems(c,u).filter(x=>!x.e.regreso&&x.k.cronico).length;if(k){cron+=k;cronC++;}}
+    let n=0;(c.visitas||[]).forEach(x=>(x.nombramientos||[]).forEach(m=>{if(m.estado==='En revisión'||m.estado==='Enviado a sucursal')n++;}));
+    if(n){nomb+=n;nombC++;}
+  });
+  const tent=data.vac.periodos.filter(p=>p.estado!=='confirmada'&&p.hasta>=hoy);
+  return{salon,salonC,cron,cronC,nomb,nombC,vacN:tent.length,vacD:tent.reduce((s,p)=>s+xN(p.dias),0)};
+}
+function iniVisto(k){try{return (JSON.parse(localStorage.getItem('sca_v10_vistos')||'[]')).indexOf(k)>-1;}catch(e){return false;}}
+function iniIr(k){
+  try{const a=JSON.parse(localStorage.getItem('sca_v10_vistos')||'[]');if(a.indexOf(k)<0){a.push(k);localStorage.setItem('sca_v10_vistos',JSON.stringify(a));}}catch(e){}
+  if(k==='oradores'){abrirCircuitoOrad();return;}
+  if(k==='escuelas')escSel=null;
+  if(k==='asambleas')asmSel=null;
+  showPage(k);
+}
+function iniAbrirVisita(cid,act){
+  const c=data.congregaciones.find(x=>x.id===cid);if(!c)return;
+  const vs=visitasOrd(c);let v=null;
+  if(c.fecha)v=vs.find(x=>x.fecha&&Math.abs(xDias(x.fecha,c.fecha))<=6)||null;
+  if(!v&&c.enCurso&&vs.length)v=vs[vs.length-1];
+  if(!v){
+    if(!confirm('Todavía no hay una visita registrada para esta semana en '+c.nombre+'.\n\n¿Crear la visita ahora?'))return;
+    newVisita(c.id);_volverA='inicio';
+    if(act){const t=document.querySelectorAll('#page-visita .ftabs .tp')[8];if(t)stab('actividades',t);}
+    return;
+  }
+  _volverA='inicio';openVisita(c.id,v.id);
+  if(act){const t=document.querySelectorAll('#page-visita .ftabs .tp')[8];if(t)stab('actividades',t);}
+}
+function renderInicio(){
+  xDatos();renderCircuito();
+  const w=document.getElementById('ini-wrap');if(!w)return;
+  const S=iniSemana(),R=iniResumen(),P=iniPendientes(),A=iniAsambleasProx(),dias=iniRespaldoDias();
+  let h='';
+  /* Esta semana */
+  h+=`<div class="card" style="margin-top:12px"><div class="ct">📅 Esta semana</div>`;
+  if(S.c){
+    h+=`<div class="vi" style="justify-content:space-between;gap:8px"><div style="min-width:0">${S.aqui?xTag('📍 AQUÍ AHORA','green'):''}<div style="font-size:13px;font-weight:700;color:var(--k-fuerte);margin-top:${S.aqui?4:0}px">${esc(S.c.nombre)}</div><div style="font-size:10.5px;color:var(--text-dim)">${esc(S.c.ciudad||'')}${S.c.fecha?' · visita del '+xCorta(S.c.fecha):''}</div></div><button class="btn btn-p btn-sm" onclick="iniAbrirVisita(${S.c.id})">Abrir visita</button></div>
+      <button class="btn btn-o btn-sm" style="width:100%;justify-content:center;margin-top:6px" onclick="iniAbrirVisita(${S.c.id},true)">⚡ Actividades de la semana</button>`;
+  }else{
+    h+=`<div style="font-size:11.5px;color:var(--text-dim);line-height:1.6">No tienes una visita esta semana.${S.sig?'':' Asigna tus visitas en <b style="color:var(--text)">Ruta</b>.'}</div>`;
+  }
+  if(S.sig)h+=`<div style="font-size:11px;color:var(--text-dim);margin-top:8px;cursor:pointer" onclick="iniIr('ruta')">${S.c?'Siguiente':'Próxima visita'}: <b style="color:var(--text)">${esc(S.sig.cong.nombre)}</b> · ${xCorta(S.sig.fecha||S.sig.semana)} · ${iniEnDias(S.sig.fecha||S.sig.semana,S.hoy)}</div>`;
+  h+=`</div>`;
+  /* Resumen del circuito */
+  h+=`<div class="card"><div class="ct">🌐 Resumen del circuito</div>`;
+  if(R.n){
+    h+=`<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">${xTile(R.pub.toLocaleString('es-MX'),'Publicadores','gold',R.n+' congs.')}${xTile(R.irr.toLocaleString('es-MX'),'Irregulares','danger',iniDelta(R.di,R.m))}${xTile(R.cur.toLocaleString('es-MX'),'Cursos','green',iniDelta(R.dc,R.m))}</div>`;
+  }else h+=`<div style="font-size:11.5px;color:var(--text-dim);line-height:1.6">Aún no hay datos de análisis. Se llenan solos con la pestaña Análisis de cada visita.</div>`;
+  h+=`<div class="slbl" style="margin:12px 0 5px">Fechas de asambleas</div>`;
+  if(A.length)h+=A.map(x=>{const t=ASM_TIPOS[x.a.tipo]||{c:'Asamblea',ico:'🎪'};return xFila(t.ico,esc(t.c),esc(xRango(x.a.fecha,x.fin===x.a.fecha?'':x.fin)),'',`iniIrAsm(${x.a.id})`);}).join('');
+  else h+=xFila('🏟️','Sin asambleas próximas','Toca para registrarlas','',"iniIr('asambleas')");
+  h+=`</div>`;
+  /* Pendientes */
+  const filas=[];
+  if(P.salon)filas.push(xFila('🛠','Pendientes del Salón con prioridad alta','En '+P.salonC+(P.salonC===1?' congregación':' congregaciones'),String(P.salon),"showPage('home')"));
+  if(P.cron)filas.push(xFila('🔁','Irregulares crónicos','En '+P.cronC+(P.cronC===1?' congregación':' congregaciones'),String(P.cron),"showPage('home')"));
+  if(P.nomb)filas.push(xFila('📝','Nombramientos en trámite','En '+P.nombC+(P.nombC===1?' congregación':' congregaciones'),String(P.nomb),"showPage('home')"));
+  if(P.vacN)filas.push(xFila('🌴','Vacaciones sin confirmar',P.vacN+(P.vacN===1?' periodo tentativo':' periodos tentativos')+' · '+P.vacD+' días',String(P.vacN),"iniIr('vacaciones')"));
+  const total=P.salon+P.cron+P.nomb+P.vacN;
+  filas.push(dias===null?xFila('☁️','Aún no confirmas ningún respaldo','Conviene sacar uno','',"showPage('respaldo')"):dias>=7?xFila('☁️','Último respaldo hace '+dias+' días','Conviene sacar uno nuevo','',"showPage('respaldo')"):xFila('✅','Respaldo al corriente',dias===0?'Hecho hoy':'Hace '+dias+(dias===1?' día':' días'),'',"showPage('respaldo')"));
+  h+=`<div class="card"><div class="ct" style="color:var(--gold)">📌 Pendientes ${total?xTag(String(total),'gold'):''}</div>${total?'':'<div style="font-size:11.5px;color:var(--green);margin-bottom:6px">✅ Nada pendiente por ahora.</div>'}${filas.join('')}</div>`;
+  /* Accesos */
+  const bt=(k,i,t,s)=>`<div class="card" style="margin:0;padding:12px;position:relative;cursor:pointer" onclick="iniIr('${k}')"><div style="font-size:24px">${i}</div><div style="font-size:12.5px;font-weight:700;color:var(--k-fuerte);margin-top:4px">${t}</div><div style="font-size:10px;color:var(--text-dim);line-height:1.4;margin-top:2px">${s}</div>${(k!=='oradores'&&k!=='ajustes'&&!iniVisto(k))?`<div style="position:absolute;top:9px;right:9px">${xTag('NUEVO','green')}</div>`:''}</div>`;
+  h+=`<div class="slbl" style="margin:4px 0 8px">Entrar a</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px">${bt('oradores','🎤','Oradores','Directorio y calendario de discursos')}${bt('escuelas','🏫','Escuelas','Servicio de Precursor y Ministerio del Reino')}${bt('asambleas','🏟️','Asambleas','Circuito y regional, por año')}${bt('vacaciones','🌴','Vacaciones','Días usados, restantes y futuras')}${bt('ruta','🧭','Ruta','Visitas, escuelas y asambleas por semestre')}${bt('ajustes','⚙️','Ajustes','Circuito, apariencia y nube')}</div>`;
+  w.innerHTML=h;
+}
+function iniIrAsm(id){const a=data.asam.find(x=>x.id===id);if(a){asmAnio=a.anio;asmSel=null;}iniIr('asambleas');}
+
+/* ═══ VACACIONES (año de servicio: septiembre a agosto) ═══ */
+let vacAnio=null,_vfModo='naturales',_vfEdit=null,_vfEstado='tentativa';
+function vacId(y){return y+'-'+String(y+1).slice(2);}
+function vacY(id){return parseInt(String(id).slice(0,4));}
+function vacIdDe(fecha){const d=xD(fecha||fechaLocal())||new Date();const y=d.getMonth()>=8?d.getFullYear():d.getFullYear()-1;return vacId(y);}
+function vacLista(){
+  xDatos();const V=data.vac,set={};
+  const act=vacIdDe(fechaLocal());
+  set[act]=1;set[vacId(vacY(act)+1)]=1;set[vacId(vacY(act)-1)]=1;
+  Object.keys(V.anios).forEach(k=>set[k]=1);
+  V.periodos.forEach(p=>{if(p.desde)set[vacIdDe(p.desde)]=1;});
+  V.ajustes.forEach(a=>{if(a.anio)set[a.anio]=1;});
+  return Object.keys(set).sort();
+}
+function vacCalc(id,prof){
+  xDatos();const V=data.vac,cfg=V.anios[id]||{};
+  const base=xN(cfg.dias);
+  const manual=cfg.remanente!==undefined&&cfg.remanente!==null&&cfg.remanente!=='';
+  let rem=0,remAuto=0;
+  const ant=vacId(vacY(id)-1);
+  if(V.anios[ant]&&(prof||0)<25)remAuto=vacCalc(ant,(prof||0)+1).quedan;
+  rem=manual?xN(cfg.remanente):remAuto;
+  const aj=V.ajustes.filter(a=>a.anio===id);
+  const ajs=aj.reduce((s,a)=>s+xN(a.dias),0);
+  const per=V.periodos.filter(p=>p.desde&&vacIdDe(p.desde)===id).sort((a,b)=>a.desde<b.desde?-1:a.desde>b.desde?1:0);
+  const conf=per.filter(p=>p.estado==='confirmada').reduce((s,p)=>s+xN(p.dias),0);
+  const tent=per.filter(p=>p.estado!=='confirmada').reduce((s,p)=>s+xN(p.dias),0);
+  const total=base+rem+ajs;
+  return{id,base,rem,manual,remAuto,aj,ajs,per,conf,tent,total,quedan:total-conf,siTodas:total-conf-tent};
+}
+function vacContar(desde,hasta,modo){
+  if(!desde||!hasta||hasta<desde)return 0;
+  const n=xDias(desde,hasta)+1;
+  if(modo!=='habiles')return n;
+  let c=0;for(let i=0;i<n;i++){const d=xD(xSuma(desde,i)).getDay();if(d!==0&&d!==6)c++;}
+  return c;
+}
+function vacSelAnio(id){vacAnio=id;renderVacaciones();}
+function vacCfg(id,campo,val){
+  xDatos();if(!data.vac.anios[id])data.vac.anios[id]={};
+  if(campo==='dias')data.vac.anios[id].dias=val===''?'':xN(val);
+  else data.vac.anios[id].remanente=val===''?null:xN(val);
+  save();renderVacaciones();
+}
+function renderVacaciones(){
+  xDatos();
+  const w=document.getElementById('vac-wrap');if(!w)return;
+  if(!vacAnio||vacLista().indexOf(vacAnio)<0)vacAnio=vacIdDe(fechaLocal());
+  const id=vacAnio,K=vacCalc(id),hoy=fechaLocal();
+  const y=vacY(id),sig=vacId(y+1);
+  let h=xHdr('Vacaciones','Año de servicio: septiembre a agosto',"showPage('inicio')");
+  h+=xChips(vacLista().map(k=>({id:k,t:k})),id,'vacSelAnio');
+  h+=`<div class="card"><div class="ct">🌴 Año de servicio ${id}</div><div style="font-size:10.5px;color:var(--text-dim);margin:-4px 0 8px">1 sep ${y} – 31 ago ${y+1}</div>
+    <div class="grid2"><div class="field"><label>Días del año (los pones tú)</label><input type="number" min="0" value="${data.vac.anios[id]&&data.vac.anios[id].dias!==''&&data.vac.anios[id].dias!=null?data.vac.anios[id].dias:''}" placeholder="0" onchange="vacCfg('${id}','dias',this.value)"/></div>
+    <div class="field"><label>Remanente del año pasado</label><input type="number" value="${K.manual?K.rem:''}" placeholder="${K.remAuto?'auto: '+K.remAuto:'0'}" onchange="vacCfg('${id}','rem',this.value)"/></div></div>
+    <div style="font-size:10px;color:var(--text-dim);margin:-3px 0 9px">El remanente se trae solo del año anterior; si lo escribes, se usa lo que pongas (déjalo vacío para volver al automático).</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${xTile(K.total,'Disponibles en el año','gold')}${xTile(K.conf,'Usados y confirmados','aero-glow')}${xTile(K.tent,'Tentativos','k-naranja')}${xTile(K.quedan,'Me quedan',K.quedan<0?'danger':'green')}</div>
+    <div style="margin:11px 0 4px;font-size:10.5px;color:var(--text-dim)">Uso del año (${K.total} días)</div>
+    <div class="bar-track" style="height:13px;display:flex"><div style="width:${K.total>0?Math.min(100,K.conf/K.total*100):0}%;background:var(--aero-glow)"></div><div style="width:${K.total>0?Math.max(0,Math.min(100-K.conf/K.total*100,K.tent/K.total*100)):0}%;background:repeating-linear-gradient(45deg,var(--gold),var(--gold) 5px,transparent 5px,transparent 9px);opacity:.85"></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-dim);margin-top:3px"><span>■ Usados / confirmados ${K.conf}</span><span>▨ Tentativos ${K.tent}</span></div>
+    ${K.tent?`<div class="vi" style="margin-top:10px;font-size:11.5px;color:var(--text)">Si se confirman todas las tentativas, te quedarían <b style="color:${K.siTodas<0?'var(--danger)':'var(--gold)'};margin-left:4px">${K.siTodas} días</b></div>`:''}</div>`;
+  /* Movimientos */
+  const mov=[];
+  if(K.base||(data.vac.anios[id]&&data.vac.anios[id].dias!==undefined&&data.vac.anios[id].dias!==''))mov.push({f:y+'-09-01',o:0,c:'Días del año',m:K.base});
+  if(K.rem)mov.push({f:y+'-09-01',o:1,c:'Remanente del año pasado'+(K.manual?' (escrito por ti)':''),m:K.rem});
+  K.aj.forEach(a=>mov.push({f:a.fecha||y+'-09-01',o:2,c:'Ajuste'+(a.nota?' · '+esc(a.nota):''),m:xN(a.dias),aj:a.id}));
+  K.per.forEach(p=>mov.push({f:p.desde,o:3,c:'Vacaciones'+(p.nota?' · '+esc(p.nota):''),m:-xN(p.dias),p}));
+  mov.sort((a,b)=>a.f<b.f?-1:a.f>b.f?1:a.o-b.o);
+  let saldo=0;
+  h+=`<div class="slbl" style="margin:2px 0 6px">Movimientos del año</div>`;
+  if(!mov.length)h+=`<div class="card" style="font-size:11.5px;color:var(--text-dim);line-height:1.6">Escribe arriba cuántos días tienes este año y agrega tus periodos de vacaciones.</div>`;
+  h+=mov.map(x=>{
+    saldo+=x.m;
+    let tg='',fecha=xCorta(x.f),bord='',fn='';
+    if(x.p){
+      const dis=x.p.estado==='confirmada'&&x.p.hasta<hoy;
+      tg=dis?xTag('DISFRUTADA','aero-glow'):x.p.estado==='confirmada'?xTag('✓ CONFIRMADA','green'):xTag('⏳ TENTATIVA','gold');
+      fecha=xRangoCorto(x.p.desde,x.p.hasta);if(x.p.estado!=='confirmada')bord=';border-left:3px solid var(--gold)';
+      fn=`vacForm(${x.p.id})`;
+    }else if(x.aj)fn=`vacAjusteForm(${x.aj})`;
+    return `<div class="vi" style="gap:8px;padding:7px 9px${bord}${fn?';cursor:pointer':''}"${fn?` onclick="${fn}"`:''}><div style="width:74px;flex-shrink:0;font-size:10px;color:var(--text-dim);line-height:1.3">${fecha}</div><div style="flex:1;min-width:0"><div style="font-size:11.5px;font-weight:700;color:var(--k-fuerte)">${x.c}</div>${tg?`<div style="margin-top:2px">${tg}</div>`:''}</div><div style="text-align:right;width:52px"><div style="font-size:13px;font-weight:700;color:var(--${x.m>0?'green':(x.p&&x.p.estado!=='confirmada'?'gold':'text')})">${x.m>0?'+':'−'}${Math.abs(x.m)}</div><div style="font-size:9.5px;color:var(--text-dim)">saldo ${saldo}</div></div></div>`;
+  }).join('');
+  h+=`<div class="vi" style="justify-content:space-between;margin-top:6px;font-size:11.5px;color:var(--text)"><span>Pasaría al año ${sig}</span><b style="color:var(--gold)">${K.quedan} días${K.tent?` <span style="font-weight:400;color:var(--text-dim)">(${K.siTodas} si se confirman las tentativas)</span>`:''}</b></div>
+    <div style="display:flex;gap:8px;margin:8px 0 10px"><button class="btn btn-p btn-sm" style="flex:1;justify-content:center" onclick="vacForm(0)">＋ Agregar vacaciones</button><button class="btn btn-o btn-sm" style="flex:1;justify-content:center" onclick="vacAjusteForm(0)">± Ajuste manual</button></div>
+    <div class="card" style="font-size:11px;color:var(--text-dim);line-height:1.55">Solo los días <b style="color:var(--text)">confirmados</b> bajan tu saldo. Las vacaciones aparecen solas en <b style="color:var(--text)">Ruta</b> y en <b style="color:var(--text)">Pendientes</b> mientras estén sin confirmar. Al abrir el año <b style="color:var(--text)">${sig}</b> escribes sus días y el remanente se trae solo.</div>
+    <button class="btn btn-o btn-sm" style="width:100%;justify-content:center;margin-bottom:12px" onclick="vacExportar()">📄 Exportar año a PDF / Word</button>`;
+  w.innerHTML=h;
+}
+/* Formulario de periodo */
+function vacForm(id){
+  xDatos();
+  const p=id?data.vac.periodos.find(x=>x.id===id):null;_vfEdit=p||null;
+  _vfModo=p?(p.modo||'naturales'):'naturales';_vfEstado=p?p.estado:'tentativa';
+  const desde=p?p.desde:'',hasta=p?p.hasta:'';
+  xAbrir(p?'Editar vacaciones':'Agregar vacaciones',`
+    <div class="grid2"><div class="field"><label>Desde</label><input type="date" id="vf-desde" value="${desde}" onchange="vacRecalc()"/></div><div class="field"><label>Hasta</label><input type="date" id="vf-hasta" value="${hasta}" onchange="vacRecalc()"/></div></div>
+    <div class="field"><label>Contar</label><div class="ftabs" style="margin:0" id="vf-modos"><div class="tp ${_vfModo==='naturales'?'active':''}" onclick="vacModo('naturales')">Días naturales</div><div class="tp ${_vfModo==='habiles'?'active':''}" onclick="vacModo('habiles')">Solo lun–vie</div><div class="tp ${_vfModo==='manual'?'active':''}" onclick="vacModo('manual')">Lo escribo yo</div></div></div>
+    <div class="field"><label>Días contados</label><input type="number" min="0" step="0.5" id="vf-dias" value="${p?p.dias:''}" ${_vfModo==='manual'?'':'readonly'}/></div>
+    <div class="field"><label>Estado</label><div class="ftabs" style="margin:0" id="vf-estados"><div class="tp ${_vfEstado==='confirmada'?'active':''}" onclick="vacEstado('confirmada')">✓ Confirmada</div><div class="tp ${_vfEstado!=='confirmada'?'active':''}" onclick="vacEstado('tentativa')">⏳ Tentativa</div></div></div>
+    <div class="field"><label>Nota (opcional)</label><input type="text" id="vf-nota" value="${esc(p?p.nota:'')}" placeholder="Ej. Semana de descanso"/></div>
+    <div class="row" style="margin-top:4px"><button class="btn btn-p" onclick="vacGuardar()">Guardar</button>${p?`<button class="btn btn-d" onclick="vacBorrar(${p.id})">Eliminar</button>`:''}<button class="btn btn-o" onclick="xCerrar()">Cancelar</button></div>`);
+}
+function vacModo(m){
+  _vfModo=m;document.querySelectorAll('#vf-modos .tp').forEach((e,i)=>e.classList.toggle('active',['naturales','habiles','manual'][i]===m));
+  const d=document.getElementById('vf-dias');if(d)d.readOnly=(m!=='manual');
+  vacRecalc();
+}
+function vacEstado(e){_vfEstado=e;document.querySelectorAll('#vf-estados .tp').forEach((x,i)=>x.classList.toggle('active',['confirmada','tentativa'][i]===e));}
+function vacRecalc(){
+  if(_vfModo==='manual')return;
+  const d=document.getElementById('vf-dias');if(d)d.value=vacContar(xV('vf-desde'),xV('vf-hasta'),_vfModo)||'';
+}
+function vacGuardar(){
+  xDatos();
+  const desde=xV('vf-desde'),hasta=xV('vf-hasta'),dias=xN(xV('vf-dias'));
+  if(!desde||!hasta){alert('Escribe las fechas de inicio y fin.');return;}
+  if(hasta<desde){alert('La fecha final no puede ser antes que la inicial.');return;}
+  if(!(dias>0)){alert('Los días contados deben ser más de 0.');return;}
+  const o={desde,hasta,dias,estado:_vfEstado,nota:xV('vf-nota').trim(),modo:_vfModo};
+  let ref;
+  if(_vfEdit){Object.assign(_vfEdit,o);ref=_vfEdit;}
+  else{ref=Object.assign({id:nuevoId()},o);data.vac.periodos.push(ref);}
+  save();xCerrar();vacAnio=vacIdDe(desde);renderVacaciones();
+  xChoqueAviso(desde,hasta,ref);
+}
+function vacBorrar(id){
+  if(!confirm('¿Eliminar este periodo de vacaciones?'))return;
+  data.vac.periodos=data.vac.periodos.filter(x=>x.id!==id);save();xCerrar();renderVacaciones();
+}
+function vacAjusteForm(id){
+  xDatos();const a=id?data.vac.ajustes.find(x=>x.id===id):null;
+  xAbrir(a?'Editar ajuste':'Ajuste manual',`
+    <div style="font-size:11px;color:var(--text-dim);line-height:1.6;margin-bottom:8px">Sirve para corregir el saldo del año ${vacAnio}: escribe días con signo (por ejemplo <b>+3</b> si te dieron días extra, <b>-2</b> si usaste días sin registrarlos).</div>
+    <div class="grid2"><div class="field"><label>Fecha</label><input type="date" id="va-fecha" value="${a?a.fecha:fechaLocal()}"/></div><div class="field"><label>Días (+ o −)</label><input type="number" step="0.5" id="va-dias" value="${a?a.dias:''}"/></div></div>
+    <div class="field"><label>Nota (opcional)</label><input type="text" id="va-nota" value="${esc(a?a.nota:'')}"/></div>
+    <div class="row" style="margin-top:4px"><button class="btn btn-p" onclick="vacAjusteGuardar(${a?a.id:0})">Guardar</button>${a?`<button class="btn btn-d" onclick="vacAjusteBorrar(${a.id})">Eliminar</button>`:''}<button class="btn btn-o" onclick="xCerrar()">Cancelar</button></div>`);
+}
+function vacAjusteGuardar(id){
+  xDatos();const dias=parseFloat(xV('va-dias'));
+  if(isNaN(dias)||dias===0){alert('Escribe los días del ajuste (con + o −).');return;}
+  const fecha=xV('va-fecha')||fechaLocal();
+  const o={fecha,dias,nota:xV('va-nota').trim(),anio:vacAnio||vacIdDe(fecha)};
+  if(id){const a=data.vac.ajustes.find(x=>x.id===id);if(a)Object.assign(a,o);}
+  else data.vac.ajustes.push(Object.assign({id:nuevoId()},o));
+  save();xCerrar();renderVacaciones();
+}
+function vacAjusteBorrar(id){
+  if(!confirm('¿Eliminar este ajuste?'))return;
+  data.vac.ajustes=data.vac.ajustes.filter(x=>x.id!==id);save();xCerrar();renderVacaciones();
+}
+function vacExportar(){
+  const id=vacAnio,K=vacCalc(id),hoy=fechaLocal();
+  const B=[{t:'h',text:'Resumen del año de servicio '+id},
+    {t:'table',head:['Concepto','Días'],rows:[['Días del año',String(K.base)],['Remanente del año pasado',String(K.rem)],['Ajustes',String(K.ajs)],['Disponibles en el año',String(K.total)],['Usados y confirmados',String(K.conf)],['Tentativos',String(K.tent)],['Me quedan',String(K.quedan)],['Si se confirman las tentativas',String(K.siTodas)]],align:['left','center']},
+    {t:'h',text:'Periodos'}];
+  B.push(K.per.length?{t:'table',head:['Desde','Hasta','Días','Estado','Nota'],rows:K.per.map(p=>[xCortaA(p.desde),xCortaA(p.hasta),String(p.dias),p.estado==='confirmada'?(p.hasta<hoy?'Disfrutada':'Confirmada'):'Tentativa',p.nota||'—']),align:['left','left','center','left','left']}:{t:'p',text:'Sin periodos registrados.'});
+  xExportar('Super CircuitoApp — Vacaciones','Año de servicio '+id+' (1 sep '+vacY(id)+' – 31 ago '+(vacY(id)+1)+')',B,'Vacaciones',id);
+}
+
+/* ═══ PROGRAMA CON CRONÓMETRO (lo usan las asambleas y la Escuela del Ministerio del Reino) ═══ */
+const ASM_TIPOS={
+  sc:{n:'Asamblea de circuito con superintendente de circuito',c:'Circuito con superintendente',ico:'🎪',dias:1},
+  rs:{n:'Asamblea de circuito con representante de la Sucursal',c:'Circuito con representante de la Sucursal',ico:'🎪',dias:1},
+  reg:{n:'Asamblea regional (3 días)',c:'Regional (3 días)',ico:'🌐',dias:3}
+};
+const PROG_TIPOS=['Discurso','Entrevista','Escenificación','Demostración','Lectura','Video','Oración','Cántico','Otra'];
+let asmAnio=null,asmSel=null,progDia=0,_pfEdit=null,_efEdit=null;
+
+/* ── Cronómetro: el avance corriendo se guarda solo en este equipo; el tiempo registrado sí se sincroniza ── */
+let crT={};try{crT=JSON.parse(localStorage.getItem('sca_crono_v10')||'{}')||{};}catch(e){crT={};}
+function crSave(){try{localStorage.setItem('sca_crono_v10',JSON.stringify(crT));}catch(e){}}
+function crKey(ctx,uid){return ctx.replace(':','_')+'_'+uid;}
+function crElapsed(k){const t=crT[k];if(!t)return 0;return (t.base||0)+(t.startedAt?Math.floor((Date.now()-t.startedAt)/1000):0);}
+function mmss(s){s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function parseMmss(str){
+  str=String(str||'').trim();let m=str.match(/^(\d{1,3}):([0-5]?\d)$/);
+  if(m)return parseInt(m[1],10)*60+parseInt(m[2],10);
+  if(/^\d{1,5}$/.test(str)){const n=parseInt(str,10),sec=n%100;if(sec>59)return null;return Math.floor(n/100)*60+sec;}
+  return null;
+}
+function crDiffN(p){const asig=xN(p.tiempoAsignado);if(p.tiempoReal==null||p.tiempoReal===''||!asig)return null;return Math.round(asig*60)-p.tiempoReal;}
+function crDiff(p){
+  const d=crDiffN(p);if(d===null)return '';
+  if(d===0)return '<span style="color:var(--green)">Justo en el tiempo asignado</span>';
+  return d>0?`<span style="color:var(--green)">Le sobraron ${mmss(d)}</span>`:`<span style="color:var(--danger)">Se pasó ${mmss(-d)}</span>`;
+}
+function crTxt(p){const d=crDiffN(p);if(d===null)return '—';return d===0?'Justo':d>0?'Sobraron '+mmss(d):'Se pasó '+mmss(-d);}
+function crHtml(ctx,d,i){
+  const p=progGet(ctx).dias[d].partes[i],k=crKey(ctx,p.uid),run=!!(crT[k]&&crT[k].startedAt),s=crElapsed(k),asig=xN(p.tiempoAsignado);
+  const over=asig&&s>asig*60,real=(p.tiempoReal!=null&&p.tiempoReal!=='')?mmss(p.tiempoReal):'';
+  const btn=run
+    ?`<button class="btn btn-sm" style="flex:1;justify-content:center;color:var(--k-naranja);background:color-mix(in srgb,var(--k-naranja) 14%,transparent);border:1px solid color-mix(in srgb,var(--k-naranja) 45%,transparent)" onclick="crPausa('${ctx}',${d},${i})">⏸ Pausar</button>`
+    :`<button class="btn btn-sm" style="flex:1;justify-content:center;color:var(--green);background:color-mix(in srgb,var(--green) 14%,transparent);border:1px solid color-mix(in srgb,var(--green) 45%,transparent)" onclick="crStart('${ctx}',${d},${i})">▶ ${s>0?'Reanudar':'Iniciar'}</button>`;
+  return `<div id="crb-${k}" style="background:var(--k-caja);border:1px solid var(--k-caja-borde);border-radius:8px;padding:8px;margin-top:6px">
+    <div style="display:flex;align-items:center;gap:8px"><span data-cr="${k}" data-asig="${asig}" style="font-family:monospace;font-size:22px;font-weight:700;color:var(${over?'--danger':'--aero-glow'})">${mmss(s)}</span><span style="margin-left:auto;font-size:9px;letter-spacing:1px;color:var(--text-dim)">CRONÓMETRO</span></div>
+    <div style="display:flex;gap:6px;margin:6px 0">${btn}<button class="btn btn-o btn-sm" style="width:44px;justify-content:center${s===0?';opacity:.4':''}" onclick="crReset('${ctx}',${d},${i})" title="Reiniciar">↺</button><button class="btn btn-p btn-sm" style="flex:1;justify-content:center" onclick="crReg('${ctx}',${d},${i})">✓ Registrar</button></div>
+    <div class="grid2"><div><div class="slbl">Tiempo registrado</div><input type="text" inputmode="numeric" value="${real}" placeholder="mm:ss" onchange="crEditReal('${ctx}',${d},${i},this)"/></div><div><div class="slbl">Asignado (min)</div><input type="number" min="0" step="any" value="${p.tiempoAsignado||''}" placeholder="10" oninput="crAsig('${ctx}',${d},${i},this.value,0)" onchange="crAsig('${ctx}',${d},${i},this.value,1)"/></div></div>
+    <div style="font-size:11.5px;font-weight:700;margin-top:6px;min-height:14px" id="crd-${k}">${crDiff(p)}</div>
+    <div class="slbl" style="margin-top:6px">Observaciones</div><textarea rows="2" placeholder="Observaciones del orador…" onchange="progPSet('${ctx}',${d},${i},'obs',this.value)">${esc(p.obs||'')}</textarea></div>`;
+}
+function crRefrescar(ctx,d,i){
+  const p=progGet(ctx).dias[d].partes[i],el=document.getElementById('crb-'+crKey(ctx,p.uid));
+  if(el)el.outerHTML=crHtml(ctx,d,i);
+}
+function crStart(ctx,d,i){const k=crKey(ctx,progGet(ctx).dias[d].partes[i].uid);const t=crT[k]||(crT[k]={base:0,startedAt:null});if(t.startedAt)return;t.startedAt=Date.now();crSave();crRefrescar(ctx,d,i);}
+function crPausa(ctx,d,i){const k=crKey(ctx,progGet(ctx).dias[d].partes[i].uid),t=crT[k];if(!t||!t.startedAt)return;t.base=crElapsed(k);t.startedAt=null;crSave();crRefrescar(ctx,d,i);}
+function crReset(ctx,d,i){const k=crKey(ctx,progGet(ctx).dias[d].partes[i].uid);if(crElapsed(k)>=5&&!confirm('¿Reiniciar el cronómetro de esta parte?'))return;crT[k]={base:0,startedAt:null};crSave();crRefrescar(ctx,d,i);}
+function crReg(ctx,d,i){
+  const p=progGet(ctx).dias[d].partes[i],k=crKey(ctx,p.uid),s=crElapsed(k);
+  if(s===0){showToast('⚠️','Inicia el cronómetro primero','Toca ▶ Iniciar cuando empiece la parte.');return;}
+  crT[k]={base:s,startedAt:null};crSave();p.tiempoReal=s;save();
+  showToast('✅','Tiempo registrado',mmss(s));xRefrescar();
+}
+function crEditReal(ctx,d,i,el){
+  const p=progGet(ctx).dias[d].partes[i],txt=el.value.trim();
+  if(txt===''){p.tiempoReal=null;save();xRefrescar();return;}
+  const s=parseMmss(txt);
+  if(s===null){showToast('⚠️','Formato de tiempo','Usa mm:ss (por ejemplo 08:12).');el.value=(p.tiempoReal!=null&&p.tiempoReal!=='')?mmss(p.tiempoReal):'';return;}
+  p.tiempoReal=s;save();xRefrescar();
+}
+function crAsig(ctx,d,i,v,fin){
+  const p=progGet(ctx).dias[d].partes[i];p.tiempoAsignado=v;
+  const k=crKey(ctx,p.uid),disp=document.querySelector('[data-cr="'+k+'"]');if(disp)disp.dataset.asig=xN(v);
+  const df=document.getElementById('crd-'+k);if(df)df.innerHTML=crDiff(p);
+  if(fin){save();xRefrescar();}
+}
+function crTick(){
+  Object.keys(crT).forEach(k=>{
+    const t=crT[k];if(!t||!t.startedAt)return;
+    const el=document.querySelector('[data-cr="'+k+'"]');if(!el)return;
+    const s=crElapsed(k),asig=xN(el.dataset.asig);
+    el.textContent=mmss(s);el.style.color=(asig&&s>asig*60)?'var(--danger)':'var(--aero-glow)';
+  });
+}
+setInterval(crTick,500);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')crTick();});
+
+/* ── Acceso a un programa: "a:ID" = asamblea, "k:ID" = clase de la Escuela del Ministerio del Reino ── */
+function progGet(ctx){
+  xDatos();const p=String(ctx).split(':'),id=p[1];
+  if(p[0]==='a')return data.asam.find(x=>String(x.id)===id);
+  if(p[0]==='k')return data.esc.kmr.clases.find(x=>String(x.id)===id);
+  return null;
+}
+function progDiasN(o,ctx){return ctx.charAt(0)==='a'?(ASM_TIPOS[o.tipo]||{dias:1}).dias:5;}
+function progAsegurar(o,ctx){
+  const n=progDiasN(o,ctx);
+  if(!Array.isArray(o.dias))o.dias=[];
+  while(o.dias.length<n)o.dias.push({fecha:'',presM:'',presT:'',oIni:'',oFin:'',asist:'',partes:[]});
+  o.dias.forEach((d,i)=>{d.fecha=o.fecha?xSuma(o.fecha,i):'';if(!Array.isArray(d.partes))d.partes=[];d.partes.forEach(p=>{if(!p.uid)p.uid=String(nuevoId());});});
+  if(!Array.isArray(o.ensayos))o.ensayos=[];
+}
+function progSet(ctx,k,v){
+  const o=progGet(ctx);if(!o)return;o[k]=v;
+  if(k==='fecha'){
+    progAsegurar(o,ctx);
+    if(v){o.anio=parseInt(v.slice(0,4));if(ctx.charAt(0)==='a')asmAnio=o.anio;else escAnio=o.anio;}
+    save();xRefrescar();
+    if(v)xChoqueAviso(v,xSuma(v,progDiasN(o,ctx)-1),o);
+    return;
+  }
+  save();
+}
+function progDiaSet(ctx,d,k,v){const o=progGet(ctx);if(!o||!o.dias[d])return;o.dias[d][k]=v;save();}
+function progPSet(ctx,d,i,k,v){const o=progGet(ctx);if(!o)return;o.dias[d].partes[i][k]=v;save();}
+function progVerDia(ctx,i){progDia=i;xRefrescar();}
+function progMover(ctx,d,i,dir){
+  const a=progGet(ctx).dias[d].partes,j=i+dir;if(j<0||j>=a.length)return;
+  const t=a[i];a[i]=a[j];a[j]=t;save();xRefrescar();
+}
+function progConfirmar(ctx,d,i){const p=progGet(ctx).dias[d].partes[i];p.confirmado=!p.confirmado;save();xRefrescar();}
+function progBorrarParte(ctx,d,i){
+  if(!confirm('¿Eliminar esta parte del programa?'))return;
+  const a=progGet(ctx).dias[d].partes,p=a[i];if(p&&p.uid){delete crT[crKey(ctx,p.uid)];crSave();}
+  a.splice(i,1);save();xRefrescar();
+}
+function xOradLista(){
+  const nombres={};todosOradores().forEach(x=>{nombres[x.o.nombre]=1;});
+  return `<datalist id="x-orad">${Object.keys(nombres).map(n=>`<option value="${esc(n)}"></option>`).join('')}</datalist>`;
+}
+function progParteForm(ctx,d,i){
+  const o=progGet(ctx),p=i>=0?o.dias[d].partes[i]:null;_pfEdit={ctx,d,i};
+  xAbrir(p?'Editar parte':'Nueva parte',`
+    <div class="grid2"><div class="field"><label>Hora</label><input type="time" id="pf-hora" value="${esc(p?p.hora:'')}"/></div><div class="field"><label>Tipo</label><select id="pf-tipo">${PROG_TIPOS.map(t=>`<option${(p?p.tipo:'Discurso')===t?' selected':''}>${t}</option>`).join('')}</select></div></div>
+    <div class="field"><label>Título o tema</label><input type="text" id="pf-titulo" value="${esc(p?p.titulo:'')}" placeholder="Tema de la parte"/></div>
+    <div class="field"><label>Orador o participante</label><input type="text" id="pf-nombre" list="x-orad" value="${esc(p?p.nombre:'')}" placeholder="Nombre" onchange="progOradAuto()"/>${xOradLista()}</div>
+    <div class="grid2"><div class="field"><label>Teléfono</label><input type="tel" id="pf-tel" value="${esc(p?p.tel:'')}"/></div><div class="field"><label>Bosquejo núm.</label><input type="text" id="pf-bosq" value="${esc(p?p.bosquejo:'')}"/></div></div>
+    <div class="grid2"><div class="field"><label>Asignado (min)</label><input type="number" min="0" step="any" id="pf-asig" value="${p&&p.tiempoAsignado?p.tiempoAsignado:''}"/></div><div class="field"><label>Notas</label><input type="text" id="pf-extra" value="${esc(p?p.extra:'')}" placeholder="Ej. 3 participantes"/></div></div>
+    <div class="row" style="margin-top:4px"><button class="btn btn-p" onclick="progParteGuardar()">Guardar</button><button class="btn btn-o" onclick="xCerrar()">Cancelar</button></div>`);
+}
+function progOradAuto(){
+  const n=sinAcentos(xV('pf-nombre'));if(!n)return;
+  const x=todosOradores().find(y=>sinAcentos(y.o.nombre)===n);
+  if(x&&x.o.telefono&&!xV('pf-tel'))document.getElementById('pf-tel').value=x.o.telefono;
+}
+function progParteGuardar(){
+  const{ctx,d,i}=_pfEdit,o=progGet(ctx);if(!o)return;
+  const hora=xV('pf-hora'),titulo=xV('pf-titulo').trim(),nombre=xV('pf-nombre').trim();
+  if(!titulo&&!nombre){alert('Escribe al menos el tema o el nombre del orador.');return;}
+  const campos={hora,tipo:xV('pf-tipo'),titulo,nombre,tel:xV('pf-tel').trim(),bosquejo:xV('pf-bosq').trim(),tiempoAsignado:xV('pf-asig'),extra:xV('pf-extra').trim()};
+  if(i>=0)Object.assign(o.dias[d].partes[i],campos);
+  else o.dias[d].partes.push(Object.assign({uid:String(nuevoId()),confirmado:false,tiempoReal:null,obs:''},campos));
+  save();xCerrar();xRefrescar();
+}
+function progEnsayoForm(ctx,id){
+  const o=progGet(ctx),e=id?o.ensayos.find(x=>x.id===id):null;_efEdit={ctx,id};
+  xAbrir(e?'Editar ensayo':'Cita de ensayo',`
+    <div class="grid2"><div class="field"><label>Fecha</label><input type="date" id="ef-fecha" value="${e?e.fecha:''}"/></div><div class="field"><label>Hora</label><input type="time" id="ef-hora" value="${e?e.hora:''}"/></div></div>
+    <div class="field"><label>Lugar</label><input type="text" id="ef-lugar" value="${esc(e?e.lugar:'')}" placeholder="Lugar del ensayo"/></div>
+    <div class="row" style="margin-top:4px"><button class="btn btn-p" onclick="progEnsayoGuardar()">Guardar</button>${e?`<button class="btn btn-d" onclick="progEnsayoBorrar()">Eliminar</button>`:''}<button class="btn btn-o" onclick="xCerrar()">Cancelar</button></div>`);
+}
+function progEnsayoGuardar(){
+  const{ctx,id}=_efEdit,o=progGet(ctx);if(!o)return;
+  const r={fecha:xV('ef-fecha'),hora:xV('ef-hora'),lugar:xV('ef-lugar').trim()};
+  if(!r.fecha){alert('Escribe la fecha del ensayo.');return;}
+  if(id)Object.assign(o.ensayos.find(x=>x.id===id),r);else o.ensayos.push(Object.assign({id:nuevoId()},r));
+  save();xCerrar();xRefrescar();
+}
+function progEnsayoBorrar(){
+  const{ctx,id}=_efEdit,o=progGet(ctx);if(!id||!confirm('¿Eliminar esta cita de ensayo?'))return;
+  o.ensayos=o.ensayos.filter(x=>x.id!==id);save();xCerrar();xRefrescar();
+}
+function progResumenT(partes){
+  let pas=0,ok=0,sin=0;
+  partes.forEach(p=>{const d=crDiffN(p);if(d===null)sin++;else if(d<0)pas++;else ok++;});
+  return `<div class="vi" style="justify-content:space-between;font-size:11.5px;color:var(--text);margin-bottom:6px"><span><b style="color:var(--danger)">${pas}</b> se pasó</span><span><b style="color:var(--green)">${ok}</b> en tiempo</span><span><b style="color:var(--text-dim)">${sin}</b> sin medir</span></div>`;
+}
+function progVista(ctx){
+  const o=progGet(ctx);if(!o)return '';
+  progAsegurar(o,ctx);
+  const n=o.dias.length;if(progDia>=n)progDia=0;
+  const d=progDia,dia=o.dias[d];
+  let h='';
+  if(n>1)h+=`<div class="ftabs" style="margin:0 0 10px">${o.dias.map((x,i)=>`<div class="tp ${i===d?'active':''}" onclick="progVerDia('${ctx}',${i})">DÍA ${i+1}</div>`).join('')}</div>`;
+  h+=`<div class="card"><div style="font-size:11px;color:var(--text-dim);margin-bottom:8px">📅 ${dia.fecha?xCap(xLarga(dia.fecha)):'Escribe la fecha de inicio arriba y los días se llenan solos'}</div>
+    <div class="grid2">${xCampo('Presidente — mañana',dia.presM,`progDiaSet('${ctx}',${d},'presM',this.value)`)}${xCampo('Presidente — tarde',dia.presT,`progDiaSet('${ctx}',${d},'presT',this.value)`)}</div>
+    <div class="grid2">${xCampo('Oración inicial',dia.oIni,`progDiaSet('${ctx}',${d},'oIni',this.value)`)}${xCampo('Oración final',dia.oFin,`progDiaSet('${ctx}',${d},'oFin',this.value)`)}</div>
+    ${xCampo('Asistencia',dia.asist,`progDiaSet('${ctx}',${d},'asist',this.value)`,'number')}
+    <div class="ct" style="margin-top:4px">🎤 Partes del programa</div>${dia.partes.length?progResumenT(dia.partes):'<div style="font-size:11px;color:var(--text-dim);margin-bottom:6px">Aún no hay partes. Agrega la primera.</div>'}`;
+  dia.partes.forEach((p,i)=>{
+    const sub=[p.tipo||'',p.nombre||'',p.bosquejo?'Bosquejo '+p.bosquejo:'',p.tel?'📱 '+p.tel:'',p.extra||''].filter(Boolean).map(esc).join(' · ');
+    h+=`<div class="vi" style="flex-direction:column;align-items:stretch;gap:3px;padding:8px 10px"><div style="display:flex;justify-content:space-between;gap:6px"><b style="font-size:12px;color:var(--k-fuerte)">${esc(p.hora||'')}${p.hora&&p.titulo?' — ':''}${esc(p.titulo||'(sin tema)')}</b>${p.confirmado?xTag('CONFIRMADO','green'):xTag('SIN CONFIRMAR','gold')}</div><div style="font-size:10.5px;color:var(--text-dim)">${sub}</div>${crHtml(ctx,d,i)}
+      <div style="display:flex;gap:5px;margin-top:6px;flex-wrap:wrap"><button class="btn btn-o btn-sm" style="padding:3px 9px;font-size:10px" onclick="progMover('${ctx}',${d},${i},-1)">▲</button><button class="btn btn-o btn-sm" style="padding:3px 9px;font-size:10px" onclick="progMover('${ctx}',${d},${i},1)">▼</button><button class="btn btn-o btn-sm" style="padding:3px 9px;font-size:10px" onclick="progParteForm('${ctx}',${d},${i})">✏️ Editar</button><button class="btn btn-sm ${p.confirmado?'btn-o':'btn-s'}" style="padding:3px 9px;font-size:10px" onclick="progConfirmar('${ctx}',${d},${i})">${p.confirmado?'Desmarcar':'✓ Confirmar'}</button><button class="btn btn-d btn-sm" style="padding:3px 9px;font-size:10px" onclick="progBorrarParte('${ctx}',${d},${i})">✕</button></div></div>`;
+  });
+  h+=`<button class="btn btn-o btn-sm" style="width:100%;justify-content:center;margin-top:4px" onclick="progParteForm('${ctx}',${d},-1)">＋ Nueva parte</button>
+    <div class="ct" style="margin-top:12px">🗓 Citas de ensayo</div>`;
+  const ens=o.ensayos.slice().sort((a,b)=>((a.fecha||'')+(a.hora||''))<((b.fecha||'')+(b.hora||''))?-1:1);
+  h+=ens.length?ens.map(e=>`<div class="vi" style="justify-content:space-between;cursor:pointer" onclick="progEnsayoForm('${ctx}',${e.id})"><div><b style="font-size:12px;color:var(--k-fuerte)">${esc(xCortaA(e.fecha))}${e.hora?' · '+esc(e.hora):''}</b><div style="font-size:10.5px;color:var(--text-dim)">📍 ${esc(e.lugar||'Sin lugar')}</div></div><span style="color:var(--text-dim);font-size:16px">›</span></div>`).join(''):'<div style="font-size:11px;color:var(--text-dim);margin-bottom:4px">Sin ensayos programados.</div>';
+  h+=`<button class="btn btn-o btn-sm" style="width:100%;justify-content:center;margin-top:4px" onclick="progEnsayoForm('${ctx}',0)">＋ Agregar cita de ensayo</button></div>`;
+  return h;
+}
+function progBloques(o,ctx){
+  progAsegurar(o,ctx);
+  const B=[];
+  o.dias.forEach((d,i)=>{
+    B.push({t:'h',text:(o.dias.length>1?'Día '+(i+1)+' — ':'Programa — ')+(d.fecha?xCortaA(d.fecha):'sin fecha'),alto:120});
+    const pres=[d.presM&&'Presidente (mañana): '+d.presM,d.presT&&'Presidente (tarde): '+d.presT,d.oIni&&'Oración inicial: '+d.oIni,d.oFin&&'Oración final: '+d.oFin,d.asist&&'Asistencia: '+d.asist].filter(Boolean);
+    if(pres.length)B.push({t:'p',text:pres.join('\n')});
+    if(d.partes.length)B.push({t:'table',head:['Hora','Parte','Orador','Asig.','Real','Resultado'],rows:d.partes.map(p=>[p.hora||'—',(p.titulo||'—')+(p.tipo&&p.tipo!=='Discurso'?' ('+p.tipo+')':''),p.nombre||'—',p.tiempoAsignado?p.tiempoAsignado+' min':'—',(p.tiempoReal!=null&&p.tiempoReal!=='')?mmss(p.tiempoReal):'—',crTxt(p)]),align:['left','left','left','center','center','left']});
+    else B.push({t:'p',text:'Sin partes registradas.'});
+  });
+  if(o.ensayos.length){B.push({t:'h',text:'Ensayos',alto:100});B.push({t:'table',head:['Fecha','Hora','Lugar'],rows:o.ensayos.slice().sort((a,b)=>(a.fecha||'')<(b.fecha||'')?-1:1).map(e=>[xCortaA(e.fecha),e.hora||'—',e.lugar||'—']),align:['left','left','left']});}
+  return B;
+}
+
+/* ═══ ASAMBLEAS (separadas por año) ═══ */
+function asmAniosLista(){
+  xDatos();const set={},y=new Date().getFullYear();
+  set[y]=1;set[y+1]=1;set[y-1]=1;data.asam.forEach(a=>{if(a.anio)set[a.anio]=1;});
+  return Object.keys(set).map(Number).sort();
+}
+function asmSelAnio(y){asmAnio=parseInt(y);renderAsambleas();}
+function asmEstado(a){
+  const fin=a.fecha?xSuma(a.fecha,(ASM_TIPOS[a.tipo]||{dias:1}).dias-1):'';
+  if(!a.fecha)return xTag('POR ORGANIZAR','gold');
+  return fin<fechaLocal()?xTag('REALIZADA','aero-glow'):xTag('PROGRAMADA','green');
+}
+function asmNueva(tipo){
+  xDatos();
+  const a={id:nuevoId(),anio:asmAnio,tipo,tema:'',sede:'',fecha:'',dias:[],ensayos:[]};
+  progAsegurar(a,'a:'+a.id);data.asam.push(a);save();asmSel=a.id;progDia=0;renderAsambleas();
+}
+function asmAbrir(id){asmSel=id;progDia=0;const a=data.asam.find(x=>x.id===id);if(a&&a.anio)asmAnio=a.anio;renderAsambleas();}
+function asmVolver(){asmSel=null;renderAsambleas();scrollArriba();}
+function asmBorrar(id){
+  const a=data.asam.find(x=>x.id===id);if(!a)return;
+  if(!confirm('⚠️ Confirma acción: BORRAR\n\n¿Eliminar esta asamblea con todo su programa y tiempos?'))return;
+  data.asam=data.asam.filter(x=>x.id!==id);save();asmSel=null;renderAsambleas();
+}
+function asmExportar(id){
+  const a=data.asam.find(x=>x.id===id);if(!a)return;const t=ASM_TIPOS[a.tipo]||{n:'Asamblea',dias:1};
+  const B=[{t:'h',text:'Datos generales'},{t:'table',head:['Dato','Detalle'],rows:[['Tipo',t.n],['Tema',a.tema||'—'],['Sede',a.sede||'—'],['Fechas',a.fecha?xRango(a.fecha,xSuma(a.fecha,t.dias-1)):'—']],align:['left','left']}].concat(progBloques(a,'a:'+a.id));
+  xExportar('Super CircuitoApp — '+t.n,'Año '+(a.anio||''),B,'Asamblea',(a.anio||'')+'_'+a.tipo);
+}
+function renderAsambleas(){
+  xDatos();
+  const w=document.getElementById('asm-wrap');if(!w)return;
+  if(!asmAnio)asmAnio=new Date().getFullYear();
+  if(asmSel){
+    const a=data.asam.find(x=>x.id===asmSel);
+    if(a){
+      const t=ASM_TIPOS[a.tipo]||{n:'Asamblea',dias:1},ctx='a:'+a.id;
+      w.innerHTML=xHdr(t.ico==='🌐'?'Asamblea regional':'Asamblea de circuito',esc(a.anio+(a.fecha?' · '+xRango(a.fecha,xSuma(a.fecha,t.dias-1)):'')),'asmVolver()')+
+        `<div class="card"><div class="ct">${t.ico} Datos generales</div><div class="field"><label>Tipo</label><select disabled><option>${esc(t.n)}</option></select></div>
+          ${xCampo('Tema de la asamblea',a.tema,`progSet('${ctx}','tema',this.value)`)}${xCampo('Sede / lugar',a.sede,`progSet('${ctx}','sede',this.value)`)}
+          <div class="field"><label>Fecha de inicio</label><input type="date" value="${a.fecha||''}" onchange="progSet('${ctx}','fecha',this.value)"/></div>
+          <div style="font-size:10.5px;color:var(--text-dim)">${t.dias>1?'Los '+t.dias+' días se llenan solos a partir de la fecha de inicio.':'Es de un solo día.'}</div></div>`+
+        progVista(ctx)+
+        `<div style="display:flex;gap:8px;margin-bottom:8px"><button class="btn btn-p" style="flex:1;justify-content:center" onclick="asmVolver()">✓ Listo (se guarda solo)</button><button class="btn btn-o" style="justify-content:center" onclick="asmExportar(${a.id})">📄 Exportar</button></div>
+         <button class="btn btn-d btn-sm" style="width:100%;justify-content:center;margin-bottom:12px" onclick="asmBorrar(${a.id})">🗑 Eliminar esta asamblea</button>`;
+      return;
+    }
+    asmSel=null;
+  }
+  const del=data.asam.filter(a=>a.anio===asmAnio);
+  const dias=del.reduce((s,a)=>s+(ASM_TIPOS[a.tipo]||{dias:1}).dias,0);
+  let h=xHdr('Asambleas','Una de cada tipo por año, separadas por año',"showPage('inicio')");
+  h+=xChips(asmAniosLista().map(y=>({id:y,t:y})),asmAnio,'asmSelAnio');
+  h+=`<div class="card" style="padding:10px 12px"><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-dim)"><span><b style="color:var(--text)">${del.length}</b> asamblea${del.length===1?'':'s'} en ${asmAnio}</span><span><b style="color:var(--text)">${dias}</b> día${dias===1?'':'s'} en total</span></div></div>`;
+  ['sc','reg','rs'].forEach(tp=>{
+    const t=ASM_TIPOS[tp],a=del.find(x=>x.tipo===tp);
+    if(!a){
+      h+=`<div class="card"><div style="display:flex;gap:10px;align-items:flex-start"><div style="font-size:24px">${t.ico}</div><div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:700;color:var(--k-fuerte);line-height:1.35">${esc(t.n)}</div><div style="margin-top:4px">${xTag('SIN REGISTRAR','gold')}</div></div></div><button class="btn btn-p btn-sm" style="width:100%;justify-content:center;margin-top:8px" onclick="asmNueva('${tp}')">＋ Registrar datos</button></div>`;
+      return;
+    }
+    let tot=0,conf=0;a.dias.forEach(d=>(d.partes||[]).forEach(p=>{tot++;if(p.confirmado)conf++;}));
+    h+=`<div class="card"><div style="display:flex;gap:10px;align-items:flex-start"><div style="font-size:24px">${t.ico}</div><div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:700;color:var(--k-fuerte);line-height:1.35">${esc(t.n)}</div><div style="margin-top:4px">${asmEstado(a)}</div></div></div>
+      <div class="vi" style="margin-top:8px"><div><div style="font-size:12.5px;font-weight:700;color:var(--k-naranja)">${a.fecha?esc(xRango(a.fecha,xSuma(a.fecha,t.dias-1))):'Sin fecha todavía'}</div><div style="font-size:10.5px;color:var(--text-dim);margin-top:1px">${a.sede?'Sede: '+esc(a.sede):'Sede por definir'}</div>${a.tema?`<div style="font-size:10.5px;color:var(--text-dim);margin-top:1px">${esc(a.tema)}</div>`:''}</div></div>
+      ${tot?`<div style="font-size:11px;color:var(--text-dim);margin-top:6px">${tot} parte${tot===1?'':'s'} · <b style="color:var(--green)">${conf}</b> confirmada${conf===1?'':'s'} · ${tot-conf} por confirmar</div><div style="margin-top:5px">${xBarra(conf/tot*100,'green')}</div>`:''}
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-p btn-sm" style="flex:1;justify-content:center" onclick="asmAbrir(${a.id})">Abrir programa</button><button class="btn btn-o btn-sm" style="justify-content:center" onclick="asmExportar(${a.id})">📄 Exportar</button></div></div>`;
+  });
+  h+=`<div class="card" style="font-size:11px;color:var(--text-dim);line-height:1.55">Las fechas aparecen solas en <b style="color:var(--text)">Inicio</b> y en <b style="color:var(--text)">Ruta</b>. Cambia de año arriba para ver las asambleas de ese año con su programa y tiempos.</div>`;
+  w.innerHTML=h;
+}
+
+/* ═══ ESCUELAS: Servicio de Precursor (6 días, lun–sáb) y Ministerio del Reino (5 días, lun–vie) ═══ */
+const ESC_T={
+  prec:{n:'Escuela del Servicio de Precursor',ico:'🎓',dias:6},
+  kmr:{n:'Escuela del Ministerio del Reino',ico:'📖',dias:5}
+};
+const ESC_D6=['LUN','MAR','MIÉ','JUE','VIE','SÁB'];
+const ESC_D6L=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+let escAnio=null,escSel=null,escTabAct='general',escFClase='todas',escFDia='todos',_eeEdit=null,_eaEdit=null;
+
+function escGet(t,id){xDatos();return data.esc[t].clases.find(x=>String(x.id)===String(id));}
+function escAnioDe(t,cl){
+  if(cl.anio)return cl.anio;
+  const f=t==='prec'?cl.inicio:cl.fecha;
+  return f?parseInt(f.slice(0,4)):new Date().getFullYear();
+}
+function escAniosLista(){
+  xDatos();const set={},y=new Date().getFullYear();
+  set[y]=1;set[y+1]=1;set[y-1]=1;
+  ['prec','kmr'].forEach(t=>data.esc[t].clases.forEach(c=>{set[escAnioDe(t,c)]=1;}));
+  return Object.keys(set).map(Number).sort();
+}
+function escSelAnio(y){escAnio=parseInt(y);escSel=null;renderEscuelas();}
+function escNumClases(total){return Math.max(1,Math.ceil((total||0)/50));}
+function escFinTxt(t,cl){
+  const f=t==='prec'?cl.inicio:cl.fecha;
+  return f?xRango(f,xSuma(f,ESC_T[t].dias-1)):'';
+}
+function escEstadoTag(t,cl){
+  if(cl.archivada)return xTag('ARCHIVADA','aero-glow');
+  const f=t==='prec'?cl.inicio:cl.fecha;
+  if(!f)return xTag('POR ORGANIZAR','gold');
+  return xSuma(f,ESC_T[t].dias-1)<fechaLocal()?xTag('REALIZADA','aero-glow'):xTag('PROGRAMADA','green');
+}
+
+/* ── Crear, abrir, borrar ── */
+function escNuevaPrec(copiar){
+  const c=copiar||{};
+  return{
+    id:nuevoId(),anio:escAnio,inicio:'',ini2:{},
+    lugar:c.lugar||'',direccion:c.direccion||'',
+    instructores:(c.instructores&&c.instructores.length?c.instructores:[{nombre:'',congregacion:'',telefono:''}]).map(x=>Object.assign({},x)),
+    mec:Object.assign({nombre:'',congregacion:'',telefono:''},c.mec||{}),
+    alim:ESC_D6.map((d,i)=>Object.assign({congregacion:'',notas:''},(c.alim&&c.alim[i])||{})),
+    estudiantes:[],asist:{},motivos:{},asign:[],archivada:false
+  };
+}
+function escNueva(t){
+  xDatos();
+  let cl;
+  if(t==='prec')cl=escNuevaPrec();
+  else{cl={id:nuevoId(),anio:escAnio,nombre:ESC_T.kmr.n,fecha:'',sede:'',direccion:'',dias:[],ensayos:[],archivada:false};progAsegurar(cl,'k:'+cl.id);}
+  data.esc[t].clases.push(cl);save();
+  escAbrir(t,cl.id);
+}
+function escAbrir(t,id){escSel={t,id};escTabAct='general';escFClase='todas';escFDia='todos';progDia=0;const cl=escGet(t,id);if(cl)escAnio=escAnioDe(t,cl);renderEscuelas();scrollArriba();}
+function escVolver(){escSel=null;renderEscuelas();scrollArriba();}
+function escBorrar(t,id){
+  if(!confirm('⚠️ Confirma acción: BORRAR\n\n¿Eliminar esta escuela con todos sus datos?'))return;
+  const cl=escGet(t,id);
+  if(t==='kmr'&&cl)(cl.dias||[]).forEach(d=>(d.partes||[]).forEach(p=>{delete crT[crKey('k:'+id,p.uid)];}));
+  crSave();
+  data.esc[t].clases=data.esc[t].clases.filter(x=>String(x.id)!==String(id));
+  save();escSel=null;renderEscuelas();
+}
+function escToggleArchivo(t,id){
+  const cl=escGet(t,id);if(!cl)return;
+  cl.archivada=!cl.archivada;if(cl.archivada)cl.archivadaEn=fechaLocal();else delete cl.archivadaEn;
+  save();renderEscuelas();
+}
+/* Cambia un dato por ruta: 'lugar', 'mec.nombre', 'instructores.0.nombre', 'alim.2.notas' */
+function escSet(t,id,ruta,val){
+  const cl=escGet(t,id);if(!cl)return;
+  const p=ruta.split('.');let o=cl;
+  for(let i=0;i<p.length-1;i++){o=o[p[i]];if(!o)return;}
+  o[p[p.length-1]]=val;save();
+}
+function escSetFecha(t,id,val,clase){
+  const cl=escGet(t,id);if(!cl)return;
+  if(t==='kmr'){progSet('k:'+id,'fecha',val);}
+  else if(clase>1){if(!cl.ini2)cl.ini2={};cl.ini2[clase]=val;save();}
+  else{cl.inicio=val;if(val)cl.anio=parseInt(val.slice(0,4));if(val)escAnio=cl.anio;save();}
+  if(val){
+    const d=xD(val);
+    if(d&&d.getDay()!==1)showToast('ℹ️','No es lunes','La escuela normalmente empieza en lunes. Revisa la fecha.');
+    if(t==='prec')xChoqueAviso(val,xSuma(val,ESC_T.prec.dias-1),cl);
+  }
+  renderEscuelas();
+}
+function escAddInstr(id){const cl=escGet('prec',id);cl.instructores.push({nombre:'',congregacion:'',telefono:''});save();renderEscuelas();}
+function escDelInstr(id,i){const cl=escGet('prec',id);cl.instructores.splice(i,1);if(!cl.instructores.length)cl.instructores.push({nombre:'',congregacion:'',telefono:''});save();renderEscuelas();}
+
+/* ── Estudiantes (cada 50 forman una clase) ── */
+function escCongsLista(){
+  const s={};data.congregaciones.forEach(c=>{if(c.nombre)s[c.nombre]=1;});
+  const cl=escSel&&escGet(escSel.t,escSel.id);
+  if(cl&&cl.estudiantes)cl.estudiantes.forEach(e=>{if(e.congregacion)s[e.congregacion]=1;});
+  return `<datalist id="x-cong">${Object.keys(s).sort().map(n=>`<option value="${esc(n)}"></option>`).join('')}</datalist>`;
+}
+function escClaseLibre(cl){
+  const cnt={};cl.estudiantes.forEach(e=>{const c=e.clase||1;cnt[c]=(cnt[c]||0)+1;});
+  let c=1;while((cnt[c]||0)>=50)c++;return c;
+}
+function escClaseDe(cl,nombre){const e=cl.estudiantes.find(x=>sinAcentos(x.nombre)===sinAcentos(nombre));return e?(e.clase||1):0;}
+function escEstForm(id,estId){
+  const cl=escGet('prec',id),e=estId?cl.estudiantes.find(x=>x.id===estId):null;_eeEdit={id,estId:estId||0};
+  const n=Math.max(escNumClases(cl.estudiantes.length+(e?0:1)),e?(e.clase||1):1),cur=e?(e.clase||1):escClaseLibre(cl);
+  xAbrir(e?'Editar estudiante':'Nuevo estudiante',`
+    <div class="field"><label>Nombre completo</label><input type="text" id="ee-nombre" value="${esc(e?e.nombre:'')}" placeholder="Nombre"/></div>
+    <div class="field"><label>Congregación</label><input type="text" id="ee-cong" list="x-cong" value="${esc(e?e.congregacion:'')}" placeholder="Congregación"/>${escCongsLista()}</div>
+    <div class="grid2"><div class="field"><label>Teléfono</label><input type="tel" id="ee-tel" value="${esc(e?e.telefono:'')}"/></div><div class="field"><label>Clase</label><select id="ee-clase">${Array.from({length:n},(_,i)=>`<option value="${i+1}"${cur===i+1?' selected':''}>Clase ${i+1}</option>`).join('')}</select></div></div>
+    <div class="row" style="margin-top:4px"><button class="btn btn-p" onclick="escEstGuardar()">Guardar</button>${e?`<button class="btn btn-d" onclick="escEstBorrar()">Eliminar</button>`:''}<button class="btn btn-o" onclick="xCerrar()">Cancelar</button></div>`);
+}
+function escEstGuardar(){
+  const{id,estId}=_eeEdit,cl=escGet('prec',id);if(!cl)return;
+  const nombre=xV('ee-nombre').trim();if(!nombre){alert('Escribe el nombre del estudiante.');return;}
+  const r={nombre,congregacion:xV('ee-cong').trim(),telefono:xV('ee-tel').trim(),clase:parseInt(xV('ee-clase'))||1};
+  if(estId)Object.assign(cl.estudiantes.find(x=>x.id===estId),r);
+  else cl.estudiantes.push(Object.assign({id:nuevoId()},r));
+  save();xCerrar();renderEscuelas();
+}
+function escEstBorrar(){
+  const{id,estId}=_eeEdit,cl=escGet('prec',id);if(!estId||!confirm('¿Eliminar a este estudiante? También se borra su asistencia y sus asignaciones.'))return;
+  const e=cl.estudiantes.find(x=>x.id===estId);
+  cl.estudiantes=cl.estudiantes.filter(x=>x.id!==estId);
+  delete cl.asist[estId];delete cl.motivos[estId];
+  if(e)cl.asign=cl.asign.filter(a=>a.est!==e.nombre);
+  save();xCerrar();renderEscuelas();
+}
+function escDistribuir(id){
+  const cl=escGet('prec',id),total=cl.estudiantes.length;
+  if(!total){showToast('⚠️','Sin estudiantes','Primero agrega o importa la lista.');return;}
+  const n=escNumClases(total),tam=Math.ceil(total/n);
+  cl.estudiantes.forEach((s,i)=>{s.clase=Math.floor(i/tam)+1;});
+  save();renderEscuelas();
+  showToast('✅',n>1?'Distribuidos en '+n+' clases':'Una sola clase',total+' estudiantes');
+}
+/* CSV: reconoce coma o punto y coma, comillas y acentos en los encabezados */
+function escCsv(texto){
+  texto=String(texto||'').replace(/^\uFEFF/,'');
+  const primera=texto.split('\n')[0]||'',sep=(primera.indexOf(';')>-1&&primera.indexOf(',')<0)?';':(primera.indexOf('\t')>-1&&primera.indexOf(',')<0)?'\t':',';
+  const filas=[];let f=[],c='',q=false;
+  for(let i=0;i<texto.length;i++){
+    const ch=texto[i],sg=texto[i+1];
+    if(q){if(ch==='"'&&sg==='"'){c+='"';i++;}else if(ch==='"')q=false;else c+=ch;}
+    else if(ch==='"')q=true;
+    else if(ch===sep){f.push(c);c='';}
+    else if(ch==='\r'){}
+    else if(ch==='\n'){f.push(c);filas.push(f);f=[];c='';}
+    else c+=ch;
+  }
+  if(c.length||f.length){f.push(c);filas.push(f);}
+  if(!filas.length)return[];
+  const hd=filas[0].map(h=>sinAcentos(h).replace(/[^a-z0-9#]/g,''));
+  return filas.slice(1).filter(r=>r.some(v=>v&&v.trim())).map(r=>{const o={};hd.forEach((h,i)=>{o[h]=(r[i]||'').trim();});return o;});
+}
+function escCampo(o,claves){
+  for(const k of claves){if(o[k])return o[k];}
+  for(const k of claves){const h=Object.keys(o).find(x=>x.indexOf(k)>-1&&o[x]);if(h)return o[h];}
+  return '';
+}
+function escImportCsv(ev,id){
+  const file=ev.target.files&&ev.target.files[0];if(!file)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const filas=escCsv(rd.result);
+      const nuevos=filas.map(f=>{
+        const nombre=escCampo(f,['nombrecompleto','nombre','estudiante','alumno','nombres']);if(!nombre)return null;
+        const apellido=(!f.nombrecompleto&&(f.apellidos||f.apellido))?(f.apellidos||f.apellido):'';
+        const ct=escCampo(f,['clase','grupo']);
+        return{nombre:(nombre+' '+apellido).trim(),congregacion:escCampo(f,['congregacion','cong']),telefono:escCampo(f,['telefono','celular','movil','tel']),clase:ct?(parseInt(ct)||null):null};
+      }).filter(Boolean);
+      if(!nuevos.length){showToast('⚠️','No se encontraron nombres','Revisa que el CSV tenga una columna "Nombre".');return;}
+      escAplicarLista(id,nuevos);
+    }catch(e){console.error(e);showToast('⚠️','No se pudo leer el CSV','Verifica el formato.');}
+    ev.target.value='';
+  };
+  rd.readAsText(file,'UTF-8');
+}
+function escPegarForm(id){
+  xAbrir('Pegar lista de estudiantes',`<div style="font-size:11px;color:var(--text-dim);margin-bottom:8px;line-height:1.5">Un estudiante por línea. Puedes poner solo el nombre, o <b style="color:var(--text)">Nombre, Congregación, Teléfono</b> separados por coma.</div><textarea id="ep-txt" rows="9" placeholder="Juan Pérez, Central Ejemplo, 5512345678&#10;María López"></textarea><div class="row" style="margin-top:8px"><button class="btn btn-p" onclick="escPegarGuardar(${id})">Agregar</button><button class="btn btn-o" onclick="xCerrar()">Cancelar</button></div>`);
+}
+function escPegarGuardar(id){
+  const nuevos=xV('ep-txt').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split(/[,;\t]/).map(x=>x.trim());return{nombre:p[0],congregacion:p[1]||'',telefono:p[2]||'',clase:null};}).filter(x=>x.nombre);
+  if(!nuevos.length){alert('Escribe al menos un nombre.');return;}
+  xCerrar();escAplicarLista(id,nuevos);
+}
+function escAplicarLista(id,nuevos){
+  const cl=escGet('prec',id);if(!cl)return;
+  let reemplazar=false;
+  if(cl.estudiantes.length){
+    if(!confirm('Se detectaron '+nuevos.length+' estudiante(s).\n\nAceptar = AGREGAR a la lista actual (sin duplicar nombres).\nCancelar = otras opciones.')){
+      if(!confirm('¿REEMPLAZAR toda la lista actual por la nueva?\n\nSe borrarán también la asistencia y las asignaciones de la lista actual.'))return;
+      reemplazar=true;
+    }
+  }
+  if(reemplazar){cl.estudiantes=[];cl.asist={};cl.motivos={};cl.asign=[];}
+  const ya={};cl.estudiantes.forEach(e=>{ya[sinAcentos(e.nombre)]=1;});
+  let n=0;
+  nuevos.forEach(x=>{
+    const k=sinAcentos(x.nombre);if(ya[k])return;ya[k]=1;
+    cl.estudiantes.push({id:nuevoId()+n,nombre:x.nombre,congregacion:x.congregacion||'',telefono:x.telefono||'',clase:x.clase||escClaseLibre(cl)});n++;
+  });
+  save();renderEscuelas();
+  showToast('✅',n+' estudiante'+(n===1?'':'s')+' agregado'+(n===1?'':'s'),'Total: '+cl.estudiantes.length+' en '+escNumClases(cl.estudiantes.length)+' clase(s)');
+}
+function escFiltroClase(v){escFClase=v;renderEscuelas();}
+function escFiltroDia(v){escFDia=v;renderEscuelas();}
+function escPillsClase(cl){
+  const n=escNumClases(cl.estudiantes.length);if(n<2)return '';
+  const arr=[{id:'todas',t:'Todas'}];for(let i=1;i<=n;i++)arr.push({id:i,t:'Clase '+i});
+  return xChips(arr,escFClase,'escFiltroClase');
+}
+function escVisibles(cl){return cl.estudiantes.filter(e=>escFClase==='todas'||(e.clase||1)===parseInt(escFClase));}
+
+/* ── Asistencia: toca la casilla para pasar de vacío → P (presente) → A (ausente) ── */
+function escCiclo(id,estId,d){
+  const cl=escGet('prec',id);if(!cl)return;
+  const a=cl.asist[estId]||(cl.asist[estId]=['','','','','','']);
+  a[d]=a[d]===''?'P':a[d]==='P'?'A':'';
+  if(a.indexOf('A')<0)delete cl.motivos[estId];
+  save();escRefAsis(id);
+}
+function escMotivo(id,estId,v){const cl=escGet('prec',id);cl.motivos[estId]=v;save();}
+function escAsisCuerpo(cl){
+  const lista=escVisibles(cl);
+  if(!lista.length)return '<div style="font-size:11px;color:var(--text-dim)">No hay estudiantes en esta clase.</div>';
+  let h=`<div style="display:flex;gap:4px;margin-bottom:4px;padding:0 2px">${ESC_D6.map((d,i)=>`<div style="flex:1;text-align:center;font-size:9px;letter-spacing:.4px;color:var(--text-dim);line-height:1.3">${d}${cl.inicio?'<br>'+xD(xSuma(cl.inicio,i)).getDate():''}</div>`).join('')}</div>`;
+  lista.forEach(e=>{
+    const a=cl.asist[e.id]||['','','','','',''];
+    h+=`<div class="vi" style="flex-direction:column;align-items:stretch;gap:5px;padding:7px 9px"><div style="font-size:12px;font-weight:700;color:var(--k-fuerte)">${esc(e.nombre)} <span style="font-weight:400;font-size:10px;color:var(--text-dim)">${esc(e.congregacion||'')}</span></div>
+      <div style="display:flex;gap:4px">${a.map((v,i)=>`<button onclick="escCiclo(${cl.id},${e.id},${i})" style="flex:1;height:32px;border-radius:6px;font-weight:700;font-size:12px;cursor:pointer;border:1px solid ${v==='P'?'var(--green)':v==='A'?'var(--danger)':'var(--k-linea)'};background:${v==='P'?'color-mix(in srgb,var(--green) 18%,transparent)':v==='A'?'color-mix(in srgb,var(--danger) 18%,transparent)':'transparent'};color:${v==='P'?'var(--green)':v==='A'?'var(--danger)':'var(--text-dim)'}">${v||'·'}</button>`).join('')}</div>
+      ${a.indexOf('A')>-1?`<input type="text" value="${esc(cl.motivos[e.id]||'')}" placeholder="Motivo de la ausencia" onchange="escMotivo(${cl.id},${e.id},this.value)" style="font-size:11.5px;padding:6px 8px"/>`:''}</div>`;
+  });
+  const tot=ESC_D6.map((d,i)=>lista.filter(e=>(cl.asist[e.id]||[])[i]==='P').length);
+  h+=`<div style="display:flex;gap:4px;margin-top:6px;padding:0 2px">${tot.map(n=>`<div style="flex:1;text-align:center;font-size:12px;font-weight:700;color:var(--green)">${n}</div>`).join('')}</div><div style="text-align:center;font-size:9.5px;letter-spacing:.5px;color:var(--text-dim);margin-top:1px">PRESENTES POR DÍA</div>`;
+  return h;
+}
+function escRefAsis(id){const cl=escGet('prec',id),el=document.getElementById('esc-asis-body');if(el&&cl)el.innerHTML=escAsisCuerpo(cl);}
+
+/* ── Asignaciones (demostraciones) ── */
+function escAsigForm(id,aid){
+  const cl=escGet('prec',id),a=aid?cl.asign.find(x=>x.id===aid):null;_eaEdit={id,aid:aid||0};
+  if(!cl.estudiantes.length){showToast('⚠️','Primero agrega estudiantes','Las asignaciones se eligen de la lista.');return;}
+  const n=escNumClases(cl.estudiantes.length);
+  const opts=sel=>{let h='';for(let c=1;c<=n;c++){const es=cl.estudiantes.filter(s=>(s.clase||1)===c);if(!es.length)continue;const o=es.map(s=>`<option value="${esc(s.nombre)}"${sel===s.nombre?' selected':''}>${esc(s.nombre)}</option>`).join('');h+=n>1?`<optgroup label="Clase ${c}">${o}</optgroup>`:o;}return h;};
+  xAbrir(a?'Editar asignación':'Nueva asignación',`
+    <div class="field"><label>Estudiante</label><select id="ea-est"><option value="">Estudiante…</option>${opts(a?a.est:'')}</select></div>
+    <div class="field"><label>Ayudante (opcional)</label><select id="ea-ayu"><option value="">Sin ayudante</option>${opts(a?a.ayud:'')}</select></div>
+    <div class="grid2"><div class="field"><label>Núm. de demostración</label><input type="text" id="ea-num" value="${esc(a?a.num:'')}"/></div><div class="field"><label>Día</label><select id="ea-dia">${ESC_D6L.map((d,i)=>`<option value="${i}"${(a?a.dia:escFDia==='todos'?0:parseInt(escFDia))===i?' selected':''}>${d}</option>`).join('')}</select></div></div>
+    <div class="row" style="margin-top:4px"><button class="btn btn-p" onclick="escAsigGuardar()">Guardar</button>${a?`<button class="btn btn-d" onclick="escAsigBorrar()">Eliminar</button>`:''}<button class="btn btn-o" onclick="xCerrar()">Cancelar</button></div>`);
+}
+function escAsigGuardar(){
+  const{id,aid}=_eaEdit,cl=escGet('prec',id);if(!cl)return;
+  const est=xV('ea-est');if(!est){alert('Elige al estudiante.');return;}
+  const r={est,ayud:xV('ea-ayu'),num:xV('ea-num').trim(),dia:parseInt(xV('ea-dia'))||0};
+  if(aid)Object.assign(cl.asign.find(x=>x.id===aid),r);else cl.asign.push(Object.assign({id:nuevoId(),entregada:false,ensayo:false},r));
+  escFDia=String(r.dia);save();xCerrar();renderEscuelas();
+}
+function escAsigBorrar(){
+  const{id,aid}=_eaEdit,cl=escGet('prec',id);if(!aid||!confirm('¿Eliminar esta asignación?'))return;
+  cl.asign=cl.asign.filter(x=>x.id!==aid);save();xCerrar();renderEscuelas();
+}
+function escAsigTog(id,aid,k){const cl=escGet('prec',id),a=cl.asign.find(x=>x.id===aid);if(a){a[k]=!a[k];save();}}
+
+/* ── Archivar y empezar una escuela nueva ── */
+function escArchivarNueva(id){
+  const cl=escGet('prec',id);if(!cl)return;
+  if(!cl.estudiantes.length&&!cl.asign.length){showToast('⚠️','No hay nada que archivar','Todavía no tiene estudiantes ni asignaciones.');return;}
+  if(!confirm('Esto guarda esta escuela completa (estudiantes, asistencia y asignaciones) en el Historial y empieza una nueva.\n\nLa nueva conserva lugar, instructores, encargado mecánico y alimentación; empieza sin estudiantes ni fecha.\n\n¿Continuar?'))return;
+  cl.archivada=true;cl.archivadaEn=fechaLocal();
+  const nueva=escNuevaPrec(cl);data.esc.prec.clases.push(nueva);save();
+  showToast('📦','Escuela archivada','Ya puedes capturar la nueva.');
+  escAbrir('prec',nueva.id);
+}
+
+/* ── Exportar ── */
+function escBloquesPrec(cl){
+  const ins=cl.instructores.filter(x=>x.nombre).map(x=>x.nombre+(x.congregacion?' ('+x.congregacion+')':'')+(x.telefono?' · '+x.telefono:'')).join('\n')||'—';
+  const m=cl.mec||{};
+  const B=[{t:'h',text:'Datos generales'},{t:'table',head:['Dato','Detalle'],rows:[['Fechas',cl.inicio?xRango(cl.inicio,xSuma(cl.inicio,5)):'—'],['Lugar',cl.lugar||'—'],['Dirección',cl.direccion||'—'],['Instructores',ins],['Encargado mecánico',m.nombre?m.nombre+(m.congregacion?' ('+m.congregacion+')':'')+(m.telefono?' · '+m.telefono:''):'—']],align:['left','left']}];
+  B.push({t:'h',text:'Alimentación'});
+  B.push({t:'table',head:['Día','Congregación','Notas'],rows:ESC_D6L.map((d,i)=>[d,cl.alim[i].congregacion||'—',cl.alim[i].notas||'—']),align:['left','left','left']});
+  if(cl.estudiantes.length){
+    B.push({t:'h',text:'Estudiantes ('+cl.estudiantes.length+')'});
+    B.push({t:'table',head:['#','Nombre','Congregación','Teléfono','Clase'],rows:cl.estudiantes.map((e,i)=>[String(i+1),e.nombre,e.congregacion||'—',e.telefono||'—',String(e.clase||1)]),align:['center','left','left','left','center']});
+    B.push({t:'h',text:'Asistencia'});
+    B.push({t:'table',head:['Estudiante'].concat(ESC_D6).concat(['Motivo']),rows:cl.estudiantes.map(e=>{const a=cl.asist[e.id]||[];return [e.nombre].concat(ESC_D6.map((d,i)=>a[i]||'·')).concat([cl.motivos[e.id]||'']);}),align:['left','center','center','center','center','center','center','left']});
+  }
+  if(cl.asign.length){
+    B.push({t:'h',text:'Asignaciones'});
+    B.push({t:'table',head:['Día','Estudiante','Ayudante','Núm.','Entregada','Ensayo'],rows:cl.asign.slice().sort((a,b)=>a.dia-b.dia).map(a=>[ESC_D6L[a.dia]||'',a.est,a.ayud||'—',a.num||'—',a.entregada?'Sí':'No',a.ensayo?'Sí':'No']),align:['left','left','left','center','center','center']});
+  }
+  return B;
+}
+function escExportar(t,id){
+  const cl=escGet(t,id);if(!cl)return;
+  if(t==='prec')xExportar('Super CircuitoApp — '+ESC_T.prec.n,cl.inicio?xRango(cl.inicio,xSuma(cl.inicio,5)):'Sin fecha',escBloquesPrec(cl),'EscuelaPrecursor',cl.inicio||'');
+  else{
+    const B=[{t:'h',text:'Datos generales'},{t:'table',head:['Dato','Detalle'],rows:[['Fechas',cl.fecha?xRango(cl.fecha,xSuma(cl.fecha,4)):'—'],['Sede',cl.sede||'—'],['Dirección',cl.direccion||'—']],align:['left','left']}].concat(progBloques(cl,'k:'+cl.id));
+    xExportar('Super CircuitoApp — '+(cl.nombre||ESC_T.kmr.n),cl.fecha?xRango(cl.fecha,xSuma(cl.fecha,4)):'Sin fecha',B,'EscuelaMinisterio',cl.fecha||'');
+  }
+}
+
+/* ── Pantallas ── */
+function escTabCambiar(t){escTabAct=t;renderEscuelas();}
+function escTabsHtml(){
+  const T=[['general','General'],['estudiantes','Estudiantes'],['asistencia','Asistencia'],['asignaciones','Asignac.'],['historial','Historial']];
+  return `<div class="ftabs" style="margin:0 0 10px">${T.map(x=>`<div class="tp ${escTabAct===x[0]?'active':''}" style="flex:1;text-align:center;padding:7px 1px;font-size:9.5px;letter-spacing:0;white-space:nowrap" onclick="escTabCambiar('${x[0]}')">${x[1].toUpperCase()}</div>`).join('')}</div>`;
+}
+function escPrecGeneral(cl){
+  const id=cl.id,n=escNumClases(cl.estudiantes.length);
+  let h=`<div class="card"><div class="ct">📍 Fechas y lugar</div>
+    <div class="field"><label>Fecha de inicio (lunes)</label><input type="date" value="${cl.inicio||''}" onchange="escSetFecha('prec',${id},this.value,1)"/></div>
+    <div style="font-size:10.5px;color:var(--text-dim);margin:-4px 0 8px">${cl.inicio?'Del '+esc(xRango(cl.inicio,xSuma(cl.inicio,5)))+' (lunes a sábado)':'El cierre se calcula solo: seis días a partir del lunes.'}</div>`;
+  if(n>1){
+    h+=`<div style="font-size:10.5px;color:var(--text-dim);margin-bottom:6px">Con ${cl.estudiantes.length} estudiantes hay ${n} clases. Si alguna empieza otro día, ponlo aquí; si queda vacío usa la fecha de arriba.</div>`;
+    for(let c=2;c<=n;c++)h+=`<div class="field"><label>Inicio — Clase ${c}</label><input type="date" value="${(cl.ini2&&cl.ini2[c])||''}" onchange="escSetFecha('prec',${id},this.value,${c})"/></div>`;
+  }
+  h+=`${xCampo('Lugar',cl.lugar,`escSet('prec',${id},'lugar',this.value)`)}${xCampo('Dirección',cl.direccion,`escSet('prec',${id},'direccion',this.value)`)}</div>`;
+  h+=`<div class="card"><div class="ct">👥 Instructores</div>${cl.instructores.map((x,i)=>`<div style="margin-bottom:10px"><div style="display:flex;gap:6px"><input type="text" value="${esc(x.nombre)}" placeholder="Nombre del instructor" onchange="escSet('prec',${id},'instructores.${i}.nombre',this.value)"/><button class="btn btn-d btn-sm" onclick="escDelInstr(${id},${i})">✕</button></div><div class="grid2" style="margin-top:5px"><input type="text" list="x-cong" value="${esc(x.congregacion)}" placeholder="Congregación" onchange="escSet('prec',${id},'instructores.${i}.congregacion',this.value)"/><input type="tel" value="${esc(x.telefono)}" placeholder="Teléfono" onchange="escSet('prec',${id},'instructores.${i}.telefono',this.value)"/></div></div>`).join('')}<button class="btn btn-o btn-sm" style="width:100%;justify-content:center" onclick="escAddInstr(${id})">＋ Agregar instructor</button></div>`;
+  const m=cl.mec;
+  h+=`<div class="card"><div class="ct">🔧 Encargado mecánico</div>${xCampo('Nombre',m.nombre,`escSet('prec',${id},'mec.nombre',this.value)`)}<div class="grid2"><input type="text" list="x-cong" value="${esc(m.congregacion)}" placeholder="Congregación" onchange="escSet('prec',${id},'mec.congregacion',this.value)"/><input type="tel" value="${esc(m.telefono)}" placeholder="Teléfono" onchange="escSet('prec',${id},'mec.telefono',this.value)"/></div></div>`;
+  h+=`<div class="card"><div class="ct">🍽 Alimentación (lunes a sábado)</div><div style="font-size:10.5px;color:var(--text-dim);margin-bottom:6px">Congregación que se encarga cada día.</div>${ESC_D6.map((d,i)=>`<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><span style="width:34px;font-size:10px;font-weight:700;color:var(--k-naranja)">${d}</span><input type="text" list="x-cong" style="flex:1;min-width:0" value="${esc(cl.alim[i].congregacion)}" placeholder="Congregación" onchange="escSet('prec',${id},'alim.${i}.congregacion',this.value)"/><input type="text" style="flex:1;min-width:0" value="${esc(cl.alim[i].notas)}" placeholder="Notas" onchange="escSet('prec',${id},'alim.${i}.notas',this.value)"/></div>`).join('')}</div>${escCongsLista()}`;
+  h+=`<button class="btn btn-o" style="width:100%;justify-content:center;margin-bottom:8px" onclick="escArchivarNueva(${id})">📦 Archivar y empezar una nueva</button>`;
+  return h;
+}
+function escPrecEstudiantes(cl){
+  const id=cl.id,n=escNumClases(cl.estudiantes.length),lista=escVisibles(cl);
+  let h=`<div class="card"><div class="ct">👥 Estudiantes <span style="font-weight:400;font-size:11px;color:var(--text-dim)">· ${cl.estudiantes.length} en ${n} clase${n===1?'':'s'}</span></div>
+    <div style="font-size:10.5px;color:var(--text-dim);margin-bottom:8px">Cada 50 estudiantes se forma una clase nueva.</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:7px"><button class="btn btn-p btn-sm" style="justify-content:center" onclick="escEstForm(${id})">＋ Agregar</button>
+      <div style="position:relative"><button class="btn btn-o btn-sm" style="width:100%;justify-content:center;pointer-events:none">📄 Importar CSV</button><input type="file" accept=".csv,text/csv,text/plain" onclick="this.value=null" onchange="escImportCsv(event,${id})" style="position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;cursor:pointer"/></div>
+      <button class="btn btn-o btn-sm" style="justify-content:center" onclick="escPegarForm(${id})">📋 Pegar lista</button><button class="btn btn-o btn-sm" style="justify-content:center" onclick="escDistribuir(${id})">⚖️ Distribuir</button></div>${escPillsClase(cl)}`;
+  if(!cl.estudiantes.length)h+='<div style="font-size:11px;color:var(--text-dim)">Aún no hay estudiantes.</div>';
+  lista.forEach(e=>{h+=`<div class="vi" style="justify-content:space-between;cursor:pointer;gap:8px" onclick="escEstForm(${id},${e.id})"><div style="min-width:0"><div style="font-size:12.5px;font-weight:700;color:var(--k-fuerte)">${esc(e.nombre)}</div><div style="font-size:10.5px;color:var(--text-dim)">${esc(e.congregacion||'Sin congregación')}${e.telefono?' · 📱 '+esc(e.telefono):''}</div></div>${n>1?xTag('CLASE '+(e.clase||1),'gold'):''}</div>`;});
+  return h+'</div>'+escCongsLista();
+}
+function escPrecAsistencia(cl){
+  return `<div class="card"><div class="ct">✅ Asistencia</div><div style="font-size:10.5px;color:var(--text-dim);margin-bottom:8px">Toca una casilla: vacío → <b style="color:var(--green)">P</b> presente → <b style="color:var(--danger)">A</b> ausente.</div>${escPillsClase(cl)}<div id="esc-asis-body">${escAsisCuerpo(cl)}</div></div>`;
+}
+function escPrecAsignaciones(cl){
+  const id=cl.id,n=escNumClases(cl.estudiantes.length);
+  let lista=cl.asign.slice().sort((a,b)=>a.dia-b.dia);
+  if(escFDia!=='todos')lista=lista.filter(a=>String(a.dia)===escFDia);
+  if(n>1&&escFClase!=='todas')lista=lista.filter(a=>escClaseDe(cl,a.est)===parseInt(escFClase));
+  let h=`<div class="card"><div class="ct">🎤 Asignaciones</div>`;
+  h+=xChips([{id:'todos',t:'Todos'}].concat(ESC_D6.map((d,i)=>({id:i,t:d}))),escFDia,'escFiltroDia');
+  h+=escPillsClase(cl);
+  h+=lista.length?lista.map(a=>`<div class="vi" style="flex-direction:column;align-items:stretch;gap:5px"><div style="display:flex;justify-content:space-between;gap:8px"><div style="min-width:0"><div style="font-size:12.5px;font-weight:700;color:var(--k-fuerte)">${esc(a.est)}</div><div style="font-size:10.5px;color:var(--text-dim)">${n>1&&escClaseDe(cl,a.est)?'Clase '+escClaseDe(cl,a.est)+' · ':''}${a.ayud?'Ayudante: '+esc(a.ayud)+' · ':''}Núm. ${esc(a.num||'—')} · ${ESC_D6L[a.dia]||''}</div></div><button class="btn btn-o btn-sm" style="padding:3px 9px;font-size:10px;align-self:flex-start" onclick="escAsigForm(${id},${a.id})">✏️</button></div>
+      <div style="display:flex;gap:14px;font-size:11.5px"><label style="display:flex;gap:5px;align-items:center"><input type="checkbox" ${a.entregada?'checked':''} onchange="escAsigTog(${id},${a.id},'entregada')" style="width:auto"/>Entregada</label><label style="display:flex;gap:5px;align-items:center"><input type="checkbox" ${a.ensayo?'checked':''} onchange="escAsigTog(${id},${a.id},'ensayo')" style="width:auto"/>Ensayo realizado</label></div></div>`).join(''):'<div style="font-size:11px;color:var(--text-dim);margin-bottom:6px">Sin asignaciones para este filtro.</div>';
+  h+=`<button class="btn btn-p btn-sm" style="width:100%;justify-content:center;margin-top:4px" onclick="escAsigForm(${id})">＋ Nueva asignación</button></div>`;
+  return h;
+}
+function escPrecHistorial(cl){
+  const arch=data.esc.prec.clases.filter(x=>x.archivada).sort((a,b)=>(b.inicio||'')<(a.inicio||'')?-1:1);
+  let h=`<div class="card"><div class="ct">🗂 Historial de escuelas archivadas</div>`;
+  h+=arch.length?arch.map(x=>`<div class="vi" style="flex-direction:column;align-items:stretch;gap:6px"><div><div style="font-size:12.5px;font-weight:700;color:var(--k-fuerte)">${x.inicio?esc(xRango(x.inicio,xSuma(x.inicio,5))):'Sin fecha'}</div><div style="font-size:10.5px;color:var(--text-dim)">${esc(x.lugar||'Sin lugar')} · ${x.estudiantes.length} estudiantes · ${x.asign.length} asignaciones</div></div><div style="display:flex;gap:6px"><button class="btn btn-p btn-sm" style="flex:1;justify-content:center" onclick="escAbrir('prec',${x.id})">Abrir</button><button class="btn btn-o btn-sm" onclick="escExportar('prec',${x.id})">📄</button><button class="btn btn-d btn-sm" onclick="escBorrar('prec',${x.id})">🗑</button></div></div>`).join(''):'<div style="font-size:11px;color:var(--text-dim)">Aún no hay escuelas archivadas. Al tocar “Archivar y empezar una nueva” en General, se guardan aquí.</div>';
+  return h+'</div>';
+}
+function escDetalle(){
+  const t=escSel.t,cl=escGet(t,escSel.id);
+  if(!cl){escSel=null;return false;}
+  const w=document.getElementById('esc-wrap');
+  if(t==='prec'){
+    let h=xHdr('Escuela de Precursor',esc(cl.inicio?xRango(cl.inicio,xSuma(cl.inicio,5)):'Sin fecha de inicio')+(cl.archivada?' · archivada':''),'escVolver()')+escTabsHtml();
+    if(cl.archivada)h+=`<div class="card" style="padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px"><span>${xTag('ARCHIVADA','aero-glow')}</span><button class="btn btn-o btn-sm" onclick="escToggleArchivo('prec',${cl.id})">Quitar del archivo</button></div>`;
+    h+={general:escPrecGeneral,estudiantes:escPrecEstudiantes,asistencia:escPrecAsistencia,asignaciones:escPrecAsignaciones,historial:escPrecHistorial}[escTabAct](cl);
+    h+=`<div style="display:flex;gap:8px;margin:4px 0 8px"><button class="btn btn-p" style="flex:1;justify-content:center" onclick="escVolver()">✓ Listo (se guarda solo)</button><button class="btn btn-o" onclick="escExportar('prec',${cl.id})">📄 Exportar</button></div><button class="btn btn-d btn-sm" style="width:100%;justify-content:center;margin-bottom:12px" onclick="escBorrar('prec',${cl.id})">🗑 Eliminar esta escuela</button>`;
+    w.innerHTML=h;return true;
+  }
+  const ctx='k:'+cl.id;
+  w.innerHTML=xHdr('Ministerio del Reino',esc(cl.fecha?xRango(cl.fecha,xSuma(cl.fecha,4)):'Sin fecha de inicio')+(cl.archivada?' · archivada':''),'escVolver()')+
+    `<div class="card"><div class="ct">📖 Datos generales</div>${xCampo('Nombre',cl.nombre,`progSet('${ctx}','nombre',this.value)`)}
+      <div class="field"><label>Fecha de inicio (lunes)</label><input type="date" value="${cl.fecha||''}" onchange="escSetFecha('kmr',${cl.id},this.value)"/></div>
+      <div style="font-size:10.5px;color:var(--text-dim);margin:-4px 0 8px">Cinco días, de lunes a viernes. Los días se llenan solos.</div>
+      ${xCampo('Salón del Reino (sede)',cl.sede,`progSet('${ctx}','sede',this.value)`)}${xCampo('Dirección',cl.direccion,`progSet('${ctx}','direccion',this.value)`)}</div>`+
+    progVista(ctx)+
+    `<div style="display:flex;gap:8px;margin-bottom:8px"><button class="btn btn-p" style="flex:1;justify-content:center" onclick="escVolver()">✓ Listo (se guarda solo)</button><button class="btn btn-o" onclick="escExportar('kmr',${cl.id})">📄 Exportar</button></div>
+     <div style="display:flex;gap:8px;margin-bottom:12px"><button class="btn btn-o btn-sm" style="flex:1;justify-content:center" onclick="escToggleArchivo('kmr',${cl.id})">${cl.archivada?'Quitar del archivo':'📦 Archivar'}</button><button class="btn btn-d btn-sm" style="flex:1;justify-content:center" onclick="escBorrar('kmr',${cl.id})">🗑 Eliminar</button></div>`;
+  return true;
+}
+function renderEscuelas(){
+  xDatos();
+  const w=document.getElementById('esc-wrap');if(!w)return;
+  if(!escAnio)escAnio=new Date().getFullYear();
+  if(escSel&&escDetalle())return;
+  let h=xHdr('Escuelas','Servicio de Precursor y Ministerio del Reino',"showPage('inicio')");
+  h+=xChips(escAniosLista().map(y=>({id:y,t:y})),escAnio,'escSelAnio');
+  ['prec','kmr'].forEach(t=>{
+    const T=ESC_T[t],lista=data.esc[t].clases.filter(c=>escAnioDe(t,c)===escAnio).sort((a,b)=>((t==='prec'?a.inicio:a.fecha)||'9')<((t==='prec'?b.inicio:b.fecha)||'9')?-1:1);
+    h+=`<div class="card"><div style="display:flex;gap:10px;align-items:center;margin-bottom:6px"><div style="font-size:24px">${T.ico}</div><div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:700;color:var(--k-fuerte)">${T.n}</div><div style="font-size:10.5px;color:var(--text-dim)">${T.dias} días · ${t==='prec'?'lunes a sábado':'lunes a viernes, en un Salón del Reino'}</div></div></div>`;
+    if(!lista.length)h+=`<div style="font-size:11px;color:var(--text-dim);margin-bottom:6px">Sin clases en ${escAnio}.</div>`;
+    lista.forEach(cl=>{
+      const f=escFinTxt(t,cl),sub=t==='prec'?(cl.lugar||'Sin lugar')+' · '+cl.estudiantes.length+' estudiantes':(cl.sede||'Sin sede')+' · '+cl.dias.reduce((s,d)=>s+d.partes.length,0)+' partes';
+      h+=`<div class="vi" style="justify-content:space-between;gap:8px;cursor:pointer" onclick="escAbrir('${t}',${cl.id})"><div style="min-width:0"><div style="font-size:12.5px;font-weight:700;color:var(--k-naranja)">${f?esc(f):'Sin fecha todavía'}</div><div style="font-size:10.5px;color:var(--text-dim)">${esc(sub)}</div></div><div style="display:flex;gap:6px;align-items:center">${escEstadoTag(t,cl)}<span style="color:var(--text-dim);font-size:16px">›</span></div></div>`;
+    });
+    h+=`<button class="btn btn-p btn-sm" style="width:100%;justify-content:center;margin-top:4px" onclick="escNueva('${t}')">＋ Programar clase en ${escAnio}</button></div>`;
+  });
+  h+=`<div class="card" style="font-size:11px;color:var(--text-dim);line-height:1.55">Las fechas de las escuelas aparecen solas en <b style="color:var(--text)">Ruta</b>. La Escuela del Ministerio del Reino tiene programa, ensayos y cronómetro igual que una asamblea.</div>`;
+  w.innerHTML=h;
+}
+
+/* ═══ RUTA: una por semestre (sep–feb y mar–ago). Une visitas, asambleas, escuelas, vacaciones y otras fechas ═══ */
+let rutSem=null,_rutSemanaSel='',_roEdit=null;
+
+/* Visitas de todas las fuentes, sin repetir: asignadas en Ruta, fecha de próxima visita de la congregación y visitas ya registradas */
+function rutVisitasTodas(){
+  xDatos();
+  const out=[],vistos={};
+  const meter=(cong,semana,fecha,origen,extra)=>{
+    const k=cong.id+'|'+semana;
+    if(vistos[k]){const o=vistos[k];if(extra&&extra.visita&&!o.visita)o.visita=extra.visita;if(extra&&extra.rutaId&&!o.rutaId)o.rutaId=extra.rutaId;if(fecha&&!o.fecha)o.fecha=fecha;return;}
+    const o=Object.assign({semana,cong,fecha:fecha||'',origen},extra||{});
+    vistos[k]=o;out.push(o);
+  };
+  data.ruta.forEach(r=>{
+    if(r.tipo!=='visita')return;
+    const c=data.congregaciones.find(x=>x.id===r.congId);if(!c||!r.semana)return;
+    const dentro=c.fecha&&xLunes(c.fecha)===r.semana;
+    meter(c,r.semana,dentro?c.fecha:'','ruta',{rutaId:r.id});
+  });
+  data.congregaciones.forEach(c=>{
+    if(c.fecha)meter(c,xLunes(c.fecha),c.fecha,'fecha');
+    (c.visitas||[]).forEach(v=>{if(v.fecha)meter(c,xLunes(v.fecha),v.fecha,'visita',{visita:v});});
+  });
+  return out;
+}
+
+/* ── Semestres: "2026-1" = sep 2026 a feb 2027; "2026-2" = mar a ago 2027 ── */
+function rutSemDe(fecha){
+  const d=xD(fecha||fechaLocal())||new Date(),y=d.getFullYear(),m=d.getMonth();
+  return m>=8?y+'-1':m<=1?(y-1)+'-1':(y-1)+'-2';
+}
+function rutSemSig(id,n){
+  let y=parseInt(id),s=parseInt(id.split('-')[1]);
+  for(let i=0;i<Math.abs(n);i++){
+    if(n>0){if(s===1)s=2;else{s=1;y++;}}
+    else{if(s===2)s=1;else{s=2;y--;}}
+  }
+  return y+'-'+s;
+}
+function rutSemRango(id){
+  const y=parseInt(id),s=parseInt(id.split('-')[1]);
+  return s===1?{desde:y+'-09-01',hasta:xS(new Date(y+1,2,0,12))}:{desde:(y+1)+'-03-01',hasta:(y+1)+'-08-31'};
+}
+function rutSemTxt(id){
+  const y=parseInt(id),s=parseInt(id.split('-')[1]);
+  return s===1?'Sep '+String(y).slice(2)+'–Feb '+String(y+1).slice(2):'Mar–Ago '+String(y+1).slice(2);
+}
+function rutSemanas(id){
+  const r=rutSemRango(id);let m=xLunes(r.desde);if(m<r.desde)m=xSuma(m,7);
+  const out=[];while(m<=r.hasta){out.push(m);m=xSuma(m,7);}
+  return out;
+}
+function rutSemLista(){
+  xDatos();const set={},act=rutSemDe(fechaLocal());
+  [-1,0,1,2].forEach(n=>{set[rutSemSig(act,n)]=1;});
+  data.ruta.forEach(r=>{if(r.semana)set[rutSemDe(r.semana)]=1;});
+  data.congregaciones.forEach(c=>{if(c.fecha)set[rutSemDe(c.fecha)]=1;});
+  return Object.keys(set).sort();
+}
+function rutSelSem(id){rutSem=id;renderRuta();}
+
+/* ── Iconos y textos por tipo de evento ── */
+function rutIco(e){return e.tipo==='visita'?'🏘️':e.tipo==='asamblea'?(e.ref.tipo==='reg'?'🌐':'🎪'):e.tipo==='escuela'?(e.ref.t==='prec'?'🎓':'📖'):e.tipo==='vacaciones'?'🌴':'📌';}
+function rutAccion(e){
+  if(e.tipo==='visita')return `rutVisitaOpc(${e.ref.cong.id},'${e.ref.semana}')`;
+  if(e.tipo==='asamblea')return `asmAnio=${e.ref.anio||new Date().getFullYear()};asmSel=null;iniIr('asambleas');asmAbrir(${e.ref.id})`;
+  if(e.tipo==='escuela')return `showPage('escuelas');escAbrir('${e.ref.t}',${e.ref.cl.id})`;
+  if(e.tipo==='vacaciones')return `showPage('vacaciones');vacForm(${e.ref.id})`;
+  return `rutOtraForm('${e.ref.id}')`;
+}
+function rutDet(e,lun){
+  if(e.tipo==='visita'){
+    const f=e.ref.fecha;
+    return (f?'Visita · '+xCorta(f):'Visita')+(e.ref.cong.enCurso?' · aquí ahora':'');
+  }
+  if(e.tipo==='otra')return (e.ref.nota?e.ref.nota+' · ':'')+xRangoCorto(e.desde,e.hasta);
+  return e.det+' · '+xRangoCorto(e.desde,e.hasta);
+}
+
+/* ── Pantalla ── */
+function renderRuta(){
+  xDatos();
+  const w=document.getElementById('ruta-wrap');if(!w)return;
+  if(!rutSem)rutSem=rutSemDe(fechaLocal());
+  const semanas=rutSemanas(rutSem);
+  const hoy=fechaLocal(),hoyLun=xLunes(hoy);
+  const ev=xEventos(semanas[0],xSuma(semanas[semanas.length-1],6));
+  const porSem=semanas.map(lun=>{const dom=xSuma(lun,6);return{lun,dom,items:ev.filter(e=>e.desde<=dom&&e.hasta>=lun)};});
+  const nVis=porSem.reduce((s,x)=>s+x.items.filter(e=>e.tipo==='visita').length,0);
+  const libres=porSem.filter(x=>!x.items.some(e=>e.tipo==='visita')&&!x.items.some(e=>e.tipo==='vacaciones'||e.tipo==='asamblea')&&x.lun>=hoyLun).length;
+  const congs=data.congregaciones.length;
+  const sinVisita=data.congregaciones.filter(c=>!ev.some(e=>e.tipo==='visita'&&e.ref.cong.id===c.id)).length;
+  let h=xHdr('Ruta','Un semestre a la vez',"showPage('inicio')",`<button class="btn btn-o btn-sm" onclick="rutExportar()">📄</button>`);
+  h+=xChips(rutSemLista().map(id=>({id,t:rutSemTxt(id)})),rutSem,'rutSelSem');
+  h+=`<div class="card" style="padding:10px 12px"><div style="display:flex;justify-content:space-between;gap:6px;font-size:11px;color:var(--text-dim)"><span><b style="color:var(--text)">${nVis}</b> visita${nVis===1?'':'s'}</span><span><b style="color:var(--text)">${sinVisita}</b> de ${congs} cong. sin visita</span><span><b style="color:var(--text)">${libres}</b> semanas libres</span></div></div>`;
+  porSem.forEach((s,i)=>{
+    const actual=hoyLun===s.lun;
+    const vis=s.items.filter(e=>e.tipo==='visita'),otros=s.items.filter(e=>e.tipo!=='visita'&&e.tipo!=='otra');
+    const choque=vis.length&&otros.length;
+    h+=`<div class="card" style="padding:10px 12px;${actual?'border-color:var(--green)':''}"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="min-width:0"><span style="font-size:10px;letter-spacing:.6px;color:var(--text-dim)">SEM ${i+1}</span> <b style="font-size:12px;color:var(--k-fuerte)">${esc(xRangoCorto(s.lun,s.dom))}</b> ${actual?xTag('ESTA SEMANA','green'):''}${choque?' '+xTag('⚠️ CHOQUE','danger'):''}</div><button class="btn btn-o btn-sm" style="padding:3px 10px" onclick="rutAgregarOpc('${s.lun}')">＋</button></div>`;
+    if(!s.items.length)h+=`<div style="font-size:11px;color:var(--text-dim);margin-top:6px">Sin asignar</div>`;
+    s.items.forEach(e=>{
+      h+=xFila(rutIco(e),esc(e.tipo==='visita'?e.ref.cong.nombre:e.titulo),esc(rutDet(e,s.lun)),'',rutAccion(e));
+    });
+    h+='</div>';
+  });
+  h+=`<div class="card" style="font-size:11px;color:var(--text-dim);line-height:1.55">Al asignar una visita aquí, la <b style="color:var(--text)">próxima visita</b> de esa congregación se actualiza sola. Asambleas, escuelas y vacaciones aparecen automáticamente en su semana.</div>`;
+  w.innerHTML=h;
+}
+
+/* ── Agregar a una semana ── */
+function rutAgregarOpc(lun){
+  _rutSemanaSel=lun;
+  xAbrir('Semana del '+xRangoCorto(lun,xSuma(lun,6)),`
+    <button class="btn btn-p" style="width:100%;justify-content:center;margin-bottom:8px" onclick="rutAsignarForm('${lun}')">🏘️ Asignar visita a una congregación</button>
+    <button class="btn btn-o" style="width:100%;justify-content:center;margin-bottom:8px" onclick="rutOtraForm('','${lun}')">📌 Agregar otra fecha</button>
+    <div style="font-size:10.5px;color:var(--text-dim);line-height:1.5">Las asambleas, escuelas y vacaciones se registran en su propia sección y aparecen aquí solas.</div>`);
+}
+function rutAsignarForm(lun){
+  _rutSemanaSel=lun;
+  const ev=xEventos(lun,xSuma(lun,6));
+  const ocupados={};ev.filter(e=>e.tipo==='visita').forEach(e=>{ocupados[e.ref.cong.id]=1;});
+  const otros=ev.filter(e=>e.tipo!=='visita');
+  const lista=data.congregaciones.slice().sort((a,b)=>sinAcentos(a.nombre)<sinAcentos(b.nombre)?-1:1);
+  if(!lista.length){xAbrir('Asignar visita','<div style="font-size:12px;color:var(--text-dim)">Primero registra tus congregaciones en la pestaña Congregac.</div>');return;}
+  xAbrir('Asignar visita · '+xRangoCorto(lun,xSuma(lun,6)),`
+    ${otros.length?`<div class="vi" style="font-size:11px;color:var(--gold);margin-bottom:8px">⚠️ Esa semana ya tienes: ${esc(otros.slice(0,3).map(e=>e.titulo.toLowerCase()).join(', '))}.</div>`:''}
+    <div class="field"><label>Congregación</label><select id="ra-cong"><option value="">Elige una congregación…</option>${lista.map(c=>`<option value="${c.id}">${esc(c.nombre)}${ocupados[c.id]?' (ya asignada esa semana)':''}</option>`).join('')}</select></div>
+    <div style="font-size:10.5px;color:var(--text-dim);margin-bottom:8px;line-height:1.5">Su próxima visita se pondrá en el martes de esa semana, salvo que ya tenga una fecha dentro de la misma semana.</div>
+    <div class="row"><button class="btn btn-p" onclick="rutAsignarGuardar()">Asignar</button><button class="btn btn-o" onclick="xCerrar()">Cancelar</button></div>`);
+}
+function rutAsignarGuardar(){
+  const cid=parseInt(xV('ra-cong')),lun=_rutSemanaSel;
+  const c=data.congregaciones.find(x=>x.id===cid);
+  if(!c){alert('Elige una congregación.');return;}
+  xDatos();
+  if(!data.ruta.some(r=>r.tipo==='visita'&&r.congId===cid&&r.semana===lun))data.ruta.push({id:String(nuevoId()),semana:lun,tipo:'visita',congId:cid});
+  const dentro=c.fecha&&xLunes(c.fecha)===lun;
+  const futuro=xSuma(lun,6)>=fechaLocal();
+  let aviso='';
+  if(!dentro&&futuro){updCong(cid,'fecha',xSuma(lun,1));aviso=' Próxima visita: '+xCortaA(xSuma(lun,1))+'.';}
+  else save();
+  xCerrar();renderRuta();
+  showToast('🏘️','Visita asignada',c.nombre+' · '+xRangoCorto(lun,xSuma(lun,6))+'.'+aviso);
+  xChoqueAviso(lun,xSuma(lun,6),null);
+}
+
+/* ── Opciones de una visita ── */
+function rutVisitaOpc(cid,lun){
+  const c=data.congregaciones.find(x=>x.id===cid);if(!c)return;
+  const it=rutVisitasTodas().find(v=>v.cong.id===cid&&v.semana===lun);
+  const hayRuta=!!(it&&it.rutaId),hayFecha=!!(c.fecha&&xLunes(c.fecha)===lun);
+  xAbrir(c.nombre,`
+    <div style="font-size:11px;color:var(--text-dim);margin-bottom:10px">Semana del ${esc(xRangoCorto(lun,xSuma(lun,6)))}${it&&it.fecha?' · visita el '+esc(xCortaA(it.fecha)):''}</div>
+    <button class="btn btn-p" style="width:100%;justify-content:center;margin-bottom:8px" onclick="xCerrar();rutAbrirVisita(${cid},'${lun}')">Abrir visita</button>
+    ${(hayRuta||hayFecha)?`<button class="btn btn-d" style="width:100%;justify-content:center;margin-bottom:8px" onclick="rutQuitar(${cid},'${lun}')">Quitar de esta semana</button>`:''}
+    <button class="btn btn-o" style="width:100%;justify-content:center" onclick="xCerrar()">Cerrar</button>`);
+}
+function rutAbrirVisita(cid,lun){
+  const c=data.congregaciones.find(x=>x.id===cid);if(!c)return;
+  const vs=visitasOrd(c);
+  let v=vs.find(x=>x.fecha&&xLunes(x.fecha)===lun)||null;
+  if(!v){
+    if(!confirm('Todavía no hay una visita registrada para esa semana en '+c.nombre+'.\n\n¿Crear la visita ahora?'))return;
+    _volverA='ruta';newVisita(c.id);return;
+  }
+  _volverA='ruta';openVisita(c.id,v.id);
+}
+function rutQuitar(cid,lun){
+  const c=data.congregaciones.find(x=>x.id===cid);if(!c)return;
+  const tieneFecha=c.fecha&&xLunes(c.fecha)===lun;
+  if(!confirm('¿Quitar la visita a '+c.nombre+' de esta semana?'+(tieneFecha?'\n\nTambién se borrará su fecha de próxima visita.':'')+'\n\nLas visitas ya registradas no se borran.'))return;
+  data.ruta=data.ruta.filter(r=>!(r.tipo==='visita'&&r.congId===cid&&r.semana===lun));
+  if(tieneFecha)updCong(cid,'fecha','');else save();
+  xCerrar();renderRuta();
+}
+
+/* ── Otras fechas ── */
+function rutOtraForm(id,lun){
+  xDatos();
+  const r=id?data.ruta.find(x=>String(x.id)===String(id)):null;_roEdit=r?r.id:'';
+  if(!r)lun=lun||xLunes(fechaLocal());
+  xAbrir(r?'Editar otra fecha':'Otra fecha',`
+    <div class="field"><label>Título</label><input type="text" id="ro-titulo" value="${esc(r?r.titulo:'')}" placeholder="Ej. Reunión de superintendentes"/></div>
+    <div class="grid2"><div class="field"><label>Desde</label><input type="date" id="ro-desde" value="${r?(r.desde||''):lun}"/></div><div class="field"><label>Hasta</label><input type="date" id="ro-hasta" value="${r?(r.hasta||''):xSuma(lun,0)}"/></div></div>
+    <div class="field"><label>Nota</label><input type="text" id="ro-nota" value="${esc(r?r.nota:'')}" placeholder="Opcional"/></div>
+    <div class="row" style="margin-top:4px"><button class="btn btn-p" onclick="rutOtraGuardar()">Guardar</button>${r?`<button class="btn btn-d" onclick="rutOtraBorrar()">Eliminar</button>`:''}<button class="btn btn-o" onclick="xCerrar()">Cancelar</button></div>`);
+}
+function rutOtraGuardar(){
+  const titulo=xV('ro-titulo').trim(),desde=xV('ro-desde'),hasta=xV('ro-hasta')||desde;
+  if(!titulo){alert('Escribe un título (por ejemplo: Reunión de superintendentes).');return;}
+  if(!desde){alert('Elige la fecha.');return;}
+  if(hasta<desde){alert('La fecha final no puede ser anterior a la inicial.');return;}
+  const campos={tipo:'otra',titulo,desde,hasta,nota:xV('ro-nota').trim(),semana:xLunes(desde)};
+  let it;
+  if(_roEdit){it=data.ruta.find(x=>String(x.id)===String(_roEdit));Object.assign(it,campos);}
+  else{it=Object.assign({id:String(nuevoId())},campos);data.ruta.push(it);}
+  save();xCerrar();renderRuta();xChoqueAviso(desde,hasta,it);
+}
+function rutOtraBorrar(){
+  if(!_roEdit||!confirm('¿Eliminar esta fecha?'))return;
+  data.ruta=data.ruta.filter(x=>String(x.id)!==String(_roEdit));save();xCerrar();renderRuta();
+}
+
+/* ── Exportar el semestre ── */
+function rutExportar(){
+  xDatos();
+  const semanas=rutSemanas(rutSem);
+  const ev=xEventos(semanas[0],xSuma(semanas[semanas.length-1],6));
+  const rows=semanas.map((lun,i)=>{
+    const dom=xSuma(lun,6),it=ev.filter(e=>e.desde<=dom&&e.hasta>=lun);
+    const vis=it.filter(e=>e.tipo==='visita').map(e=>e.ref.cong.nombre).join(', ');
+    const otros=it.filter(e=>e.tipo!=='visita').map(e=>e.titulo+(e.tipo==='otra'?'':' ('+xRangoCorto(e.desde,e.hasta)+')')).join(', ');
+    return [String(i+1),xRangoCorto(lun,dom),vis||'—',otros||'—'];
+  });
+  xExportar('Super CircuitoApp — Ruta '+rutSemTxt(rutSem),(data.circuito&&data.circuito.sigla?data.circuito.sigla+' · ':'')+'Semestre '+rutSemTxt(rutSem),[{t:'h',text:'Semanas del semestre'},{t:'table',head:['Sem.','Fechas','Visita','Otras actividades'],rows,align:['center','left','left','left']}],'Ruta',rutSem);
+}
+
+
 /* ══ NAV ══ */
 function showPage(name){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
   document.getElementById('page-'+name).classList.add('active');
-  document.getElementById('nav-'+(name==='ajustes'?'respaldo':name)).classList.add('active');
+  const NAVMAP={ajustes:'inicio',escuelas:'inicio',asambleas:'inicio',vacaciones:'inicio',ruta:'inicio',respaldo:'reportes'};
+  document.getElementById('nav-'+(NAVMAP[name]||name)).classList.add('active');
+  if(name==='inicio')renderInicio();
+  if(name==='escuelas')renderEscuelas();
+  if(name==='asambleas')renderAsambleas();
+  if(name==='vacaciones')renderVacaciones();
+  if(name==='ruta')renderRuta();
   if(name==='home')renderHome();
   if(name==='stats')renderStats();
   if(name==='reportes')renderReportes();
@@ -1637,7 +2963,7 @@ function showPage(name){
   if(name==='ajustes'){renderAjustes();aplicarTema();}
   scrollArriba();
 }
-function goHome(){showPage('home');}
+function goHome(){const d=_volverA||'home';_volverA=null;showPage(d);}
 
 /* ══ FIX #1: SORT — guardar y restaurar preferencia ══
    "En curso" = congrega­ción cuya PRÓXIMA VISITA programada (c.fecha)
@@ -2548,6 +3874,7 @@ function renderBackupInfo(){
 function marcarRespaldoOk(){
   const ahora=new Date().toLocaleString('es-MX');
   localStorage.setItem('sca_ultimo_respaldo_ok',ahora);
+  localStorage.setItem('sca_ultimo_respaldo_ts',String(Date.now()));
   renderBackupInfo();
 }
 function mostrarErrorTecnico(contexto,e){
@@ -2813,6 +4140,7 @@ async function empezarCircuitoNuevo(){
     if(!(await respaldoFinal())){avisar('No se borró nada: el respaldo final no quedó guardado.');return;}
     limpiarRastrosCircuito(data.congregaciones);
     data.congregaciones=[];
+    data.ruta=[];
     data.circuito={sigla,desde:fechaLocal(),ciclo:cicloDe(data.circuito)+1};
     save();await limpiarWidgetNativo();
     cerrarReinicio();showPage('home');
@@ -3175,6 +4503,7 @@ function campoCards(listId,arr,setFn,delFn){
 /* ══ INICIO ══ */
 loadSortPref();
 renderHome();
+renderInicio();
 actualizarWidgetNativo(); // Actualiza el widget al abrir la app por si cambió de día
 </script>
 <!-- ═══════════════════════════════════════════════════════════
@@ -3300,6 +4629,7 @@ actualizarWidgetNativo(); // Actualiza el widget al abrir la app por si cambió 
         if (reinicio) limpiarRastrosCircuito(data.congregaciones);
         data.congregaciones = datosEnLaNube.congregaciones;
         if (datosEnLaNube.circuito) data.circuito = datosEnLaNube.circuito;
+        try { xAplicarNube(datosEnLaNube.v10); } catch(e) {}
         try {
           _lastSaveJSON = JSON.stringify(data); // lo recibido no cuenta como cambio local
           localStorage.setItem(SK, _lastSaveJSON);
