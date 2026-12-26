@@ -14,7 +14,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
-<title>Super CircuitoApp — Vista Edition v10.1</title>
+<title>Super CircuitoApp — Vista Edition v10.2</title>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
 :root{
@@ -342,9 +342,9 @@ html[data-tema="claro"] .sec-toggle:hover{background:rgba(29,78,216,.06);}
     <div class="topbar-inner">
       <div class="topbar-logo">
         <div class="logo-icon">🔵</div>
-        <div><div>SUPER CIRCUITO APP</div><div class="logo-sub">Vista Edition v10.1</div></div>
+        <div><div>SUPER CIRCUITO APP</div><div class="logo-sub">Vista Edition v10.2</div></div>
       </div>
-      <button class="gemini-btn" onclick="openGemini()"><span style="font-size:12px">✨</span> Gemini IA</button>
+      <button class="gemini-btn" onclick="openGemini()"><span style="font-size:12px">✨</span> Asistente</button>
       <div class="sdot" id="sdot"></div>
     </div>
   </div>
@@ -641,7 +641,7 @@ html[data-tema="claro"] .sec-toggle:hover{background:rgba(29,78,216,.06);}
       <div class="card"><div class="ct" style="color:var(--purple)">👤 Desarrollador</div>
         <div style="font-size:14px;font-weight:700;color:var(--k-fuerte)">Benjamín</div>
         <div style="font-size:11px;color:var(--text-dim);line-height:1.8">Diseño y desarrollo<br/>📧 <a href="mailto:benjamovil1@gmail.com" style="color:var(--aero-bright)">benjamovil1@gmail.com</a></div>
-        <div style="font-size:10px;color:var(--aero-glow);margin-top:6px">Super CircuitoApp · Vista Edition v10.1</div>
+        <div style="font-size:10px;color:var(--aero-glow);margin-top:6px">Super CircuitoApp · Vista Edition v10.2</div>
       </div>
       <div class="card" style="border-color:rgba(255,96,96,0.4)"><div class="ct" style="color:var(--danger)">⚠️ Cambio de circuito</div>
         <div style="font-size:11px;color:var(--text-dim);line-height:1.6;margin-bottom:9px">Guarda un respaldo final y borra las congregaciones de tu circuito actual.</div>
@@ -671,6 +671,15 @@ html[data-tema="claro"] .sec-toggle:hover{background:rgba(29,78,216,.06);}
     <button class="nb"        id="nav-stats"    onclick="showPage('stats')"><span class="ni">📊</span>Estadíst.</button>
     <button class="nb"        id="nav-reportes" onclick="showPage('reportes')"><span class="ni">🗄️</span>Rep. y resp.</button>
   </nav>
+</div>
+
+<!-- ASISTENTE (v10.2) -->
+<div class="gemini-panel" id="asis-panel" style="z-index:190">
+  <div class="gp-titlebar">
+    <div class="gp-title" style="flex-direction:column;align-items:flex-start;gap:0"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:20px">✨</span>Asistente</div><div id="as-sub" style="font-size:10px;font-weight:400;opacity:.8"></div></div>
+    <button class="btn btn-o btn-sm" onclick="asisCerrar()">✕ Cerrar</button>
+  </div>
+  <div class="gp-body" id="asis-body"></div>
 </div>
 
 <!-- MODAL GENÉRICO (v10.0) -->
@@ -3141,6 +3150,972 @@ function pendBorrar(){
   data.pend=data.pend.filter(x=>x.id!==_pdEdit);save();xCerrar();xRefrescar();
 }
 
+/* ══════════════════════════════════════════════════════════════
+   v10.2 — ASISTENTE (antes "Gemini IA")
+   Parte 1: datos por visita, alcance (una / varias / todas), búsqueda local y alertas.
+   Todo lo de esta parte se calcula en el teléfono: no usa IA ni internet.
+   ══════════════════════════════════════════════════════════════ */
+const AS_LS='sca_asis_v102';
+const AS_MET={
+  eb:{n:'Asistencia EB',c:'aero-glow'},
+  rp:{n:'Asistencia RP',c:'purple'},
+  cursos:{n:'Cursos',c:'gold'},
+  irr:{n:'Irregulares',c:'danger',mal:true},
+  pub:{n:'Publicadores',c:'aero-glow'},
+  baut:{n:'Bautizados',c:'green'},
+  inact:{n:'Inactivos',c:'k-naranja',mal:true},
+  fin:{n:'Saldo de la Obra',c:'green',din:true}
+};
+const AS_ORDEN_MET=['eb','rp','cursos','irr','pub','baut','inact','fin'];
+const AS_PAL=['#3b82f6','#ef4444','#f59e0b','#22c55e','#f97316','#a855f7','#14b8a6','#ec4899'];
+let AS={tab:0,modo:2,sel:[],per:1,metric:'eb',vista:0,q:'',res:null,nombres:false,motor:0,cesta:[],hist:[],tipo:'general',pregunta:'',verPrompt:false,
+  inf:0,inc:['resumen','asist','cursos','irr','ruta'],texto:0,busy:false};
+
+function asCargar(){
+  try{
+    const o=JSON.parse(localStorage.getItem(AS_LS)||'null');
+    if(o&&typeof o==='object'){
+      ['modo','sel','per','metric','vista','nombres','motor','cesta','tipo','inf','inc','texto'].forEach(k=>{if(o[k]!==undefined)AS[k]=o[k];});
+    }
+  }catch(e){}
+  if(!Array.isArray(AS.sel))AS.sel=[];
+  if(!Array.isArray(AS.cesta))AS.cesta=[];
+  if(!Array.isArray(AS.inc))AS.inc=['resumen','asist','cursos','irr','ruta'];
+  if(!AS_MET[AS.metric])AS.metric='eb';
+  const T=asTodas().map(c=>c.id);
+  AS.sel=AS.sel.map(Number).filter(id=>T.includes(id));
+  if(AS.modo===0&&AS.sel.length>1)AS.sel=[AS.sel[0]];
+  if(AS.modo===0&&!AS.sel.length&&T.length)AS.sel=[T[0]];
+}
+function asGuardar(){
+  try{localStorage.setItem(AS_LS,JSON.stringify({modo:AS.modo,sel:AS.sel,per:AS.per,metric:AS.metric,vista:AS.vista,nombres:AS.nombres,motor:AS.motor,cesta:AS.cesta,tipo:AS.tipo,inf:AS.inf,inc:AS.inc,texto:AS.texto}));}catch(e){}
+}
+
+/* ── Números de cada visita ── */
+const asNum=x=>{if(x===''||x==null||x==='—')return null;const n=parseFloat(x);return isNaN(n)?null:n;};
+function asM(v){
+  const a=v.analisis||{};
+  const eb=asNum(avg(v.eb||[])),rp=asNum(avg(v.rp||[]));
+  const reg=asNum(a.regulares),irr=asNum(a.irregulares);
+  const pub=(reg==null&&irr==null)?null:(reg||0)+(irr||0);
+  const cs=[asNum(a.tcPublicadores||ultimoConDato(v.act,'cursos')),asNum(a.tcAuxiliares),asNum(a.tcRegulares||ultimoConDato(v.prec,'cursos'))];
+  const cursos=cs.every(x=>x==null)?null:cs.reduce((s,x)=>s+(x||0),0);
+  const ini=asNum(v.fin_saldo_ini),fl=v.fin||[];
+  const hayFin=ini!=null||fl.some(r=>asNum(r.ok)!=null||asNum(r.cg)!=null||asNum(r.gs)!=null);
+  const fin=hayFin?(ini||0)+tot(fl.map(r=>nv(r.ok)+nv(r.cg)))-tot(fl.map(r=>nv(r.gs))):null;
+  return{fecha:v.fecha||'',eb,rp,irr,pub,cursos,baut:asNum(a.bautizados),inact:asNum(a.inactivos),fin,reg,nuevos:asNum(a.publNuevos),recien:asNum(a.recienBautizados),nobaut:asNum(a.noBautizados)};
+}
+function asTieneDato(v){const m=asM(v);return ['eb','rp','irr','pub','cursos','baut','inact','fin'].some(k=>m[k]!=null);}
+function asFmt(k,v){
+  if(v==null)return '—';
+  if(AS_MET[k]&&AS_MET[k].din)return '$'+Math.round(v).toLocaleString('es-MX');
+  return Math.round(v*10)/10+'';
+}
+function asFmtD(k,d){
+  if(d==null)return '';
+  const s=d>0?'+':d<0?'−':'';const a=Math.abs(d);
+  return s+(AS_MET[k]&&AS_MET[k].din?'$'+Math.round(a).toLocaleString('es-MX'):(Math.round(a*10)/10));
+}
+function asColD(k,d){
+  if(d==null||d===0)return 'text-dim';
+  return ((d>0)===!(AS_MET[k]&&AS_MET[k].mal))?'green':'danger';
+}
+function asFechaMes(f){const d=xD(f);return d?X_MES3[d.getMonth()]+' '+String(d.getFullYear()).slice(2):'';}
+
+/* ── Alcance ── */
+function asTodas(){return data.congregaciones.slice().sort((a,b)=>sinAcentos(a.nombre)<sinAcentos(b.nombre)?-1:1);}
+function asCongsDe(sc){
+  const T=asTodas();
+  if(sc.modo===2)return T;
+  const ids=(sc.sel||[]).map(Number);
+  const L=T.filter(c=>ids.includes(c.id));
+  if(sc.modo===0)return L.length?[L[0]]:T.slice(0,1);
+  return L;
+}
+function asTodasVis(c){return visitasOrd(c).filter(asTieneDato);}
+function asVisDe(c,sc){const o=asTodasVis(c);const n=sc.per===0?1:sc.per===1?3:999;return o.slice(-n);}
+function asSerie(c,k,sc){return asVisDe(c,sc).map(v=>({f:v.fecha,v:asM(v)[k]})).filter(x=>x.v!=null);}
+function asDelta(c,k){
+  const o=asTodasVis(c).map(v=>({f:v.fecha,v:asM(v)[k]})).filter(x=>x.v!=null);
+  if(!o.length)return null;
+  const a=o[o.length-1],b=o.length>1?o[o.length-2]:null;
+  return{act:a.v,f:a.f,ant:b?b.v:null,fa:b?b.f:null,d:b?a.v-b.v:null,pct:(b&&b.v)?((a.v-b.v)/Math.abs(b.v)*100):null,n:o.length};
+}
+function asKpis(sc){
+  const cs=asCongsDe(sc);const r={n:cs.length,pub:0,irr:0,cursos:0,baut:0,conDato:0};
+  cs.forEach(c=>{const o=asTodasVis(c);if(!o.length)return;const m=asM(o[o.length-1]);r.conDato++;r.pub+=m.pub||0;r.irr+=m.irr||0;r.cursos+=m.cursos||0;r.baut+=m.baut||0;});
+  return r;
+}
+function asRanking(congs,k,orden){
+  let L=congs.map(c=>({c,d:asDelta(c,k)})).filter(x=>x.d);
+  if(orden==='delta-asc'||orden==='delta-desc')L=L.filter(x=>x.d.d!=null);
+  const F={'val-desc':(a,b)=>b.d.act-a.d.act,'val-asc':(a,b)=>a.d.act-b.d.act,'delta-asc':(a,b)=>a.d.d-b.d.d,'delta-desc':(a,b)=>b.d.d-a.d.d};
+  return L.sort(F[orden]||F['val-desc']);
+}
+function asRankHtml(rows,k){
+  if(!rows.length)return '<div style="font-size:11.5px;color:var(--text-dim);padding:6px 0">Todavía no hay datos capturados para esto.</div>';
+  const mx=Math.max.apply(null,rows.map(r=>Math.abs(r.d.act)))||1;
+  return rows.slice(0,15).map(r=>{
+    const cd=asColD(k,r.d.d);
+    const dl=r.d.d==null?'<span style="color:var(--text-dim);font-weight:400"> · 1 visita</span>':(r.d.d===0?'<span style="color:var(--text-dim);font-weight:400"> · igual</span>':`<span style="color:var(--${cd})"> ${r.d.d>0?'▲':'▼'} ${asFmtD(k,r.d.d).replace(/^[+−]/,'')}</span>`);
+    return `<div style="margin:7px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-size:11.5px;margin-bottom:3px"><span style="font-weight:700;color:var(--k-fuerte);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.c.nombre)}</span><span style="white-space:nowrap;font-weight:700;color:var(--${AS_MET[k].c==='purple'?'aero-glow':AS_MET[k].c})">${asFmt(k,r.d.act)}${dl}</span></div>${xBarra(Math.abs(r.d.act)/mx*100,cd==='text-dim'?'aero-glow':cd)}</div>`;
+  }).join('');
+}
+
+/* ── Alertas automáticas ── */
+function asAlertas(congs){
+  const out=[],hoy=fechaLocal();
+  congs.forEach(c=>{
+    const nm=c.nombre;
+    const e=asDelta(c,'eb');
+    if(e&&e.d!=null&&e.ant>0){
+      if(e.pct<=-10)out.push({c:'danger',p:0,t:nm+' · asistencia EB bajó '+Math.abs(Math.round(e.pct))+'%',s:'De '+e.ant+' a '+e.act+' entre las visitas del '+xCortaA(e.fa)+' y '+xCortaA(e.f)+'.'});
+      else if(e.pct<=-5)out.push({c:'gold',p:1,t:nm+' · asistencia EB bajó '+Math.abs(Math.round(e.pct))+'%',s:'De '+e.ant+' a '+e.act+' entre las dos últimas visitas.'});
+    }
+    const r=asDelta(c,'rp');
+    if(r&&r.d!=null&&r.ant>0&&r.pct<=-10)out.push({c:'gold',p:1,t:nm+' · asistencia RP bajó '+Math.abs(Math.round(r.pct))+'%',s:'De '+r.ant+' a '+r.act+' entre las dos últimas visitas.'});
+    const i=asDelta(c,'irr');
+    if(i&&i.d!=null){
+      if(i.d>=3)out.push({c:'danger',p:0,t:nm+' · irregulares subieron de '+i.ant+' a '+i.act,s:'Aumento de '+i.d+' desde la visita del '+xCortaA(i.fa)+'.'});
+      else if(i.d>=2)out.push({c:'gold',p:1,t:nm+' · irregulares subieron de '+i.ant+' a '+i.act,s:'Aumento de '+i.d+' desde la visita anterior.'});
+      else if(i.d<=-2)out.push({c:'green',p:2,t:nm+' · irregulares bajaron de '+i.ant+' a '+i.act,s:'Disminución de '+Math.abs(i.d)+' desde la visita anterior.'});
+    }
+    const k=asDelta(c,'cursos');
+    if(k&&k.d!=null&&k.ant>0){
+      if(k.pct>=10&&k.d>=3)out.push({c:'green',p:2,t:nm+' · cursos al alza',s:'De '+k.ant+' a '+k.act+' cursos.'});
+      else if(k.pct<=-15&&k.d<=-3)out.push({c:'gold',p:1,t:nm+' · cursos a la baja',s:'De '+k.ant+' a '+k.act+' cursos.'});
+    }
+    const o=asTodasVis(c);
+    if(o.length){
+      const ult=o[o.length-1].fecha,mes=Math.floor(xDias(ult,hoy)/30.4);
+      if(mes>=13)out.push({c:'gold',p:1,t:nm+' · última visita hace '+mes+' meses',s:'Se visitó el '+xCortaA(ult)+(c.fecha&&c.fecha>=hoy?'. Próxima visita: '+xCortaA(c.fecha)+'.':'. No hay próxima fecha anotada.')});
+    }
+  });
+  return out.sort((a,b)=>a.p-b.p||(a.t<b.t?-1:1));
+}
+function asAlertaHtml(a){
+  return `<div class="vi" style="gap:9px;align-items:flex-start;border-left:3px solid var(--${a.c})"><span style="font-size:16px">${a.c==='danger'?'🔴':a.c==='gold'?'🟡':'🟢'}</span><div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:700;color:var(--k-fuerte)">${esc(a.t)}</div><div style="font-size:10.5px;color:var(--text-dim);margin-top:1px;line-height:1.45">${esc(a.s)}</div></div></div>`;
+}
+
+/* ── Búsqueda local (sin IA) ── */
+const AS_RAPIDAS=['¿Quién tiene más irregulares?','¿Qué asistencia bajó?','¿Quién subió en cursos?','Próximas visitas'];
+function asIntencion(q){
+  const t=sinAcentos(q);let k=null;
+  if(/irregul/.test(t))k='irr';
+  else if(/inactiv/.test(t))k='inact';
+  else if(/bautiz/.test(t))k='baut';
+  else if(/curso|estudio/.test(t))k='cursos';
+  else if(/publicador/.test(t))k='pub';
+  else if(/\bsaldos?\b|financ|dinero|\bcuentas?\b/.test(t))k='fin';
+  else if(/\brp\b|publica|fin de semana/.test(t))k='rp';
+  else if(/\beb\b|entre semana|asistencia|asistio|reunion|vmc/.test(t))k='eb';
+  const prox=/visita/.test(t)&&/proxima|cuando|calendario|agenda|siguiente/.test(t);
+  let orden='val-desc';
+  if(/\b(baj|disminu|cay|descen|perdi|empeor)/.test(t))orden='delta-asc';
+  else if(/\b(sub|aument|crec|mejor|increment)/.test(t))orden='delta-desc';
+  else if(/\b(menor|menos|minimo|peor)\b|mas bajo/.test(t))orden='val-asc';
+  const congs=asTodas().filter(c=>{
+    const n=sinAcentos(c.nombre);if(!n)return false;if(t.includes(n))return true;
+    const w=n.split(/\s+/).filter(x=>x.length>=4&&!/^(congregacion|ciudad|visita)$/.test(x));
+    return w.length>0&&w.some(x=>t.includes(x));
+  });
+  return{k,prox,orden,congs,t};
+}
+const AS_ORD_TXT={'val-desc':'de mayor a menor','val-asc':'de menor a mayor','delta-asc':'las que más bajaron primero','delta-desc':'las que más subieron primero'};
+function asTablaVisitas(c){
+  const o=asTodasVis(c).slice(-6);
+  if(!o.length)return `<div style="font-size:11.5px;color:var(--text-dim)">${esc(c.nombre)} todavía no tiene visitas con datos.</div>`;
+  const ks=['eb','rp','irr','cursos','baut'];
+  let h=`<div style="overflow-x:auto"><table class="wt"><thead><tr><th>Fecha</th><th>EB</th><th>RP</th><th>Irreg.</th><th>Cursos</th><th>Bautiz.</th></tr></thead><tbody>`;
+  o.forEach((v,i)=>{
+    const m=asM(v),p=i>0?asM(o[i-1]):null;
+    h+=`<tr><td style="font-family:monospace;font-size:10px;white-space:nowrap">${esc(xCortaA(v.fecha))}</td>`+ks.map(k=>{
+      const d=(p&&m[k]!=null&&p[k]!=null)?m[k]-p[k]:null;
+      const fl=d==null||d===0?'':`<span style="font-size:9px;color:var(--${asColD(k,d)})"> ${d>0?'▲':'▼'}${Math.abs(Math.round(d*10)/10)}</span>`;
+      return `<td style="text-align:center;white-space:nowrap">${asFmt(k,m[k])}${fl}</td>`;
+    }).join('')+'</tr>';
+  });
+  return h+'</tbody></table></div>';
+}
+function asBuscar(q){
+  q=(q||'').trim();
+  if(!q){AS.res=null;return;}
+  const I=asIntencion(q);
+  let html='',titulo='',txt='',k=I.k;
+  if(I.prox){
+    const hoyL=xLunes(fechaLocal());
+    let L=rutVisitasTodas().filter(v=>v.semana>=hoyL);
+    if(I.congs.length)L=L.filter(v=>I.congs.some(c=>c.id===v.cong.id));
+    L.sort((a,b)=>a.semana<b.semana?-1:1);
+    titulo='📅 Próximas visitas';
+    html=L.length?L.slice(0,10).map(v=>xFila('🏘️',esc(v.cong.nombre),xCorta(v.semana)+' al '+xCorta(xSuma(v.semana,6)),'',null)).join(''):'<div style="font-size:11.5px;color:var(--text-dim)">No hay visitas próximas anotadas en la Ruta ni en las congregaciones.</div>';
+    txt=L.slice(0,10).map(v=>v.cong.nombre+': '+xCorta(v.semana)+' al '+xCorta(xSuma(v.semana,6))).join('\n')||'Sin visitas próximas anotadas.';
+    k=null;
+  }else if(I.congs.length){
+    titulo='🔎 '+I.congs.slice(0,3).map(c=>c.nombre).join(' · ');
+    html=I.congs.slice(0,3).map(c=>`<div style="margin-bottom:10px"><div style="font-size:12px;font-weight:700;color:var(--k-fuerte);margin-bottom:4px">${esc(c.nombre)}</div>${asTablaVisitas(c)}</div>`).join('');
+    txt=I.congs.slice(0,3).map(c=>c.nombre+'\n'+asTodasVis(c).slice(-6).map(v=>{const m=asM(v);return '  '+v.fecha+': EB '+asFmt('eb',m.eb)+', RP '+asFmt('rp',m.rp)+', irregulares '+asFmt('irr',m.irr)+', cursos '+asFmt('cursos',m.cursos)+', bautizados '+asFmt('baut',m.baut);}).join('\n')).join('\n\n');
+    if(!k)k=null;
+  }else if(k){
+    const cs=asCongsDe(AS);
+    const R=asRanking(cs,k,I.orden);
+    titulo='🧮 '+AS_MET[k].n+' · '+AS_ORD_TXT[I.orden];
+    html=asRankHtml(R,k)+'<div style="font-size:10px;color:var(--text-dim);margin-top:6px">Calculado en tu teléfono con los datos de la última visita de cada congregación del alcance elegido. No usa IA y funciona sin internet.</div>';
+    txt=R.map(r=>r.c.nombre+': '+asFmt(k,r.d.act)+(r.d.d!=null?' ('+asFmtD(k,r.d.d)+' vs visita anterior)':'')).join('\n');
+  }else{
+    titulo='🤔 No lo pude resolver aquí';
+    html=`<div style="font-size:12px;line-height:1.55;color:var(--text)">Esta pregunta necesita razonar con tus datos. Puedes mandársela a Gemini.</div><div class="row" style="margin-top:10px"><button class="btn btn-p btn-sm" style="flex:1" onclick="asAGemini()">✨ Preguntar a Gemini</button></div>`;
+    k=null;
+  }
+  AS.res={q,titulo,html,txt,k};
+}
+function asIr(){const e=document.getElementById('as-q');if(e)AS.q=e.value;asBuscar(AS.q);asRender();}
+function asQuick(i){AS.q=AS_RAPIDAS[i];asBuscar(AS.q);asRender();}
+function asAGemini(){AS.pregunta=AS.q;AS.tab=3;asRender();}
+
+/* ── Pestaña VER ── */
+function asVerHtml(){
+  const cs=asCongsDe(AS);
+  if(!asTodas().length)return '<div class="card" style="text-align:center;color:var(--text-dim);font-size:12px;padding:22px">Todavía no hay congregaciones. Agrega una en la pestaña Congregaciones.</div>';
+  const K=asKpis(AS);
+  let h=`<div style="display:flex;gap:8px;margin-bottom:8px"><input type="text" id="as-q" placeholder="🔍 Busca: irregulares, cursos, una congregación…" value="${esc(AS.q)}" oninput="AS.q=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();asIr();}" style="flex:1"/><button class="btn btn-p btn-sm" onclick="asIr()">Ir</button></div>`;
+  h+=`<div style="margin-bottom:6px">${AS_RAPIDAS.map((x,i)=>`<span onclick="asQuick(${i})" style="display:inline-block;padding:5px 10px;margin:0 6px 6px 0;border-radius:14px;font-size:10.5px;font-weight:700;color:var(--aero-glow);border:1px solid var(--k-linea);cursor:pointer">${x}</span>`).join('')}</div>`;
+  h+=`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:4px">${xTile(K.pub.toLocaleString('es-MX'),'Publ.','aero-glow')}${xTile(K.irr.toLocaleString('es-MX'),'Irreg.','danger')}${xTile(K.cursos.toLocaleString('es-MX'),'Cursos','gold')}${xTile(K.baut.toLocaleString('es-MX'),'Bautiz.','green')}</div><div style="font-size:9.5px;color:var(--text-dim);margin:0 0 10px;text-align:center">Última visita de cada una · ${K.conDato} de ${K.n} congregaciones con datos</div>`;
+  if(AS.res){
+    h+=`<div class="card"><div class="ct">${esc(AS.res.titulo)}</div>${AS.res.html}<div class="row" style="margin-top:10px">${AS.res.k?`<button class="btn btn-o btn-sm" style="flex:1" onclick="asVerGrafica('${AS.res.k}')">📈 Ver gráfica</button>`:''}${AS.res.txt?`<button class="btn btn-o btn-sm" style="flex:1" onclick="asResAlInforme()">➕ Al informe</button>`:''}</div></div>`;
+  }
+  const AL=asAlertas(cs);
+  h+=`<div class="card"><div class="ct">🚦 Alertas automáticas ${AL.length?xTag(AL.length,'gold'):''}</div>${AL.length?AL.slice(0,8).map(asAlertaHtml).join('')+(AL.length>8?`<div style="font-size:10.5px;color:var(--text-dim);text-align:center;margin-top:6px">y ${AL.length-8} más. Reduce el alcance para verlas.</div>`:''):'<div style="font-size:11.5px;color:var(--text-dim);padding:4px 0">Sin alertas con los datos capturados. Se calculan comparando cada visita con la anterior.</div>'}</div>`;
+  return h;
+}
+function asVerGrafica(k){AS.metric=k;AS.tab=1;asRender();}
+function asResAlInforme(){
+  if(!AS.res||!AS.res.txt)return;
+  AS.cesta.push({id:nuevoId(),t:'txt',titulo:AS.res.titulo.replace(/^[^\wÁÉÍÓÚÑáéíóúñ¿¡]+/,''),texto:AS.res.txt});
+  asGuardar();showToast('➕','Agregado al informe',AS.cesta.length+(AS.cesta.length===1?' elemento':' elementos')+' en total');
+}
+/* ══════════════════════════════════════════════════════════════
+   v10.2 — ASISTENTE · Parte 2: gráficas (líneas, barras y tabla) y guardar como imagen
+   ══════════════════════════════════════════════════════════════ */
+function asCss(n){try{return getComputedStyle(document.documentElement).getPropertyValue('--'+n).trim();}catch(e){return '';}}
+const AS_PERT=['última visita','últimas 3 visitas','todas las visitas'];
+function asAlcanceTxt(sc){
+  const cs=asCongsDe(sc);
+  let a;
+  if(sc.modo===2)a='Todo el circuito ('+cs.length+(cs.length===1?' congregación':' congregaciones')+')';
+  else if(cs.length===0)a='Sin congregaciones';
+  else if(cs.length<=3)a=cs.map(c=>c.nombre).join(', ');
+  else a=cs.length+' congregaciones';
+  return a+' · '+AS_PERT[sc.per];
+}
+
+/* Series alineadas a la derecha: la última visita de cada congregación queda en la misma columna */
+function asSeriesAlineadas(sc,k){
+  const cs=asCongsDe(sc);
+  const S=cs.map(c=>({c,s:asSerie(c,k,sc)})).filter(x=>x.s.length);
+  if(!S.length)return null;
+  const unica=cs.length===1;
+  const n=Math.max.apply(null,S.map(x=>x.s.length));
+  const labels=unica?S[0].s.map(p=>asFechaMes(p.f)):Array.from({length:n},(_,i)=>i===n-1?'Última':'Ant. '+(n-1-i));
+  const rows=S.map((x,ix)=>({n:x.c.nombre,id:x.c.id,col:AS_PAL[ix%AS_PAL.length],v:Array.from({length:n},(_,i)=>{const j=i-(n-x.s.length);return j>=0?x.s[j].v:null;})}));
+  return{labels,rows,unica,n};
+}
+function asPromedioFila(rows,n){
+  return{n:'Promedio del circuito',id:0,col:AS_PAL[0],v:Array.from({length:n},(_,i)=>{const a=rows.map(r=>r.v[i]).filter(x=>x!=null);return a.length?a.reduce((s,x)=>s+x,0)/a.length:null;})};
+}
+function asTick(k,v){
+  if(AS_MET[k]&&AS_MET[k].din){const a=Math.abs(v);return (v<0?'-':'')+'$'+(a>=1000?Math.round(a/100)/10+'k':Math.round(a));}
+  return String(Math.round(v*10)/10);
+}
+
+/* Línea en SVG. Con exp=true se dibuja sobre fondo blanco, con título y leyenda, lista para guardar */
+function asSvgLinea(rows,labels,k,o){
+  o=o||{};const exp=!!o.exp,W=o.w||350,H=o.h||190,fs=exp?13:9;
+  const tx=exp?'#44506b':(asCss('text-dim')||'#8aa4cc'),gr=exp?'#d5deef':(asCss('k-linea')||'#2a3a66');
+  const din=AS_MET[k]&&AS_MET[k].din;
+  const pl=din?(exp?62:44):(exp?42:30),pr=exp?58:36,pt=exp?74:12;
+  let leyH=0,ley='';
+  if(exp){
+    let x=pl,y=0;const it=[];
+    rows.forEach(r=>{const w=Math.min(r.n.length,26)*7.4+34;if(x+w>W-20){x=pl;y+=22;}it.push({x,y,r});x+=w;});
+    leyH=it.length?it[it.length-1].y+26:0;
+    ley=it.map(i=>`<rect x="${i.x}" y="${H-leyH+i.y+2}" width="12" height="12" rx="3" fill="${i.r.col}"/><text x="${i.x+18}" y="${H-leyH+i.y+13}" font-size="13" fill="${tx}">${esc(i.r.n.length>26?i.r.n.slice(0,25)+'…':i.r.n)}</text>`).join('');
+  }
+  const pb=(exp?30:26)+leyH;
+  const all=[];rows.forEach(r=>r.v.forEach(x=>{if(x!=null)all.push(x);}));
+  let lo=Math.min.apply(null,all),hi=Math.max.apply(null,all);
+  if(hi===lo){hi=lo+1;}
+  const pad=(hi-lo)*0.2;let yMin=lo-pad,yMax=hi+pad;
+  if(lo>=0&&yMin<0)yMin=0;
+  const n=labels.length;
+  const X=i=>pl+(W-pl-pr)*(n===1?0.5:i/(n-1));
+  const Y=v=>pt+(H-pt-pb)*(1-(v-yMin)/(yMax-yMin));
+  let g='';
+  if(exp)g+=`<rect width="${W}" height="${H}" fill="#ffffff"/><text x="${pl}" y="30" font-size="19" font-weight="700" fill="#0d1b4b">${esc(o.titulo||'')}</text><text x="${pl}" y="52" font-size="13" fill="#6b7694">${esc(o.sub||'')}</text>`;
+  for(let t=0;t<=4;t++){
+    const v=yMin+(yMax-yMin)*t/4;
+    g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${gr}" stroke-width="1" opacity=".8"/><text x="${pl-6}" y="${Y(v)+fs/3}" text-anchor="end" font-size="${fs}" fill="${tx}">${asTick(k,v)}</text>`;
+  }
+  labels.forEach((l,i)=>{g+=`<text x="${X(i)}" y="${H-pb+(exp?22:16)}" text-anchor="middle" font-size="${fs}" fill="${tx}">${esc(l)}</text>`;});
+  rows.forEach(r=>{
+    let seg=[];const flush=()=>{if(seg.length>1)g+=`<polyline fill="none" stroke="${r.col}" stroke-width="${exp?3:2.4}" stroke-linejoin="round" stroke-linecap="round" points="${seg.join(' ')}"/>`;seg=[];};
+    r.v.forEach((v,i)=>{if(v==null){flush();return;}seg.push(X(i)+','+Y(v));});flush();
+    let last=-1;
+    r.v.forEach((v,i)=>{if(v==null)return;last=i;g+=`<circle cx="${X(i)}" cy="${Y(v)}" r="${exp?4.5:3.4}" fill="${r.col}"/>`;});
+    if(last>=0)g+=`<text x="${X(last)+8}" y="${Y(r.v[last])+fs/3}" font-size="${fs+1}" font-weight="700" fill="${r.col}">${asTick(k,r.v[last])}</text>`;
+  });
+  g+=ley;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${exp?W:'100%'}" ${exp?`height="${H}"`:''} font-family="Segoe UI,Roboto,Arial,sans-serif" style="display:block">${g}</svg>`;
+}
+function asLeyendaHtml(rows){
+  return `<div style="display:flex;gap:12px;flex-wrap:wrap;font-size:10.5px;color:var(--text-dim);margin-top:6px">${rows.map(r=>`<span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${r.col};margin-right:5px;vertical-align:-1px"></span>${esc(r.n)}</span>`).join('')}</div>`;
+}
+/* Frase automática bajo la gráfica (sin IA) */
+function asNotaGrafica(S,k){
+  const m=AS_MET[k];
+  const ch=S.rows.map(r=>{const a=r.v.filter(x=>x!=null);return{n:r.n,a:a[0],b:a[a.length-1],d:a.length>1?a[a.length-1]-a[0]:null,c:a.length};}).filter(x=>x.d!=null);
+  if(!ch.length)return '';
+  if(S.unica){const x=ch[0];return `<strong>${esc(x.n)}</strong>: de ${asFmt(k,x.a)} a ${asFmt(k,x.b)} en ${x.c} visitas (<span style="color:var(--${asColD(k,x.d)})">${asFmtD(k,x.d)}</span>).`;}
+  const s=ch.slice().sort((a,b)=>b.d-a.d),up=s[0],dn=s[s.length-1];
+  const bueno=m.mal?dn:up,malo=m.mal?up:dn;
+  let t='';
+  if(bueno.d!==0&&asColD(k,bueno.d)==='green')t+=`Mejor cambio: <strong style="color:var(--green)">${esc(bueno.n)}</strong> (${asFmtD(k,bueno.d)}). `;
+  if(malo.d!==0&&asColD(k,malo.d)==='danger')t+=`Peor cambio: <strong style="color:var(--danger)">${esc(malo.n)}</strong> (${asFmtD(k,malo.d)}). `;
+  return t||'Sin cambios importantes en el periodo.';
+}
+function asTablaAlineada(S,k){
+  let h=`<div style="overflow-x:auto"><table class="wt"><thead><tr><th>Congregación</th>${S.labels.map(l=>`<th>${esc(l)}</th>`).join('')}</tr></thead><tbody>`;
+  S.rows.forEach(r=>{h+=`<tr><td style="white-space:nowrap">${esc(r.n)}</td>${r.v.map(v=>`<td style="text-align:center">${asFmt(k,v)}</td>`).join('')}</tr>`;});
+  return h+'</tbody></table></div>';
+}
+/* SVG de lo que se ve ahora (o de un elemento guardado en el informe) */
+function asSvgDe(sc,k,exp){
+  const S=asSeriesAlineadas(sc,k);if(!S)return null;
+  let rows=S.rows,nota='';
+  if(rows.length>6){rows=[asPromedioFila(rows,S.n)];nota='Promedio de '+S.rows.length+' congregaciones';}
+  return{svg:asSvgLinea(rows,S.labels,k,exp?{exp:true,w:900,h:520,titulo:AS_MET[k].n,sub:asAlcanceTxt(sc)+(nota?' · '+nota:'')}:{}),rows,S,nota};
+}
+
+function asGrafSel(k){AS.metric=k;asGuardar();asRender();}
+function asVista(i){AS.vista=i;asGuardar();asRender();}
+function asGraficaHtml(){
+  const k=AS.metric,m=AS_MET[k];
+  let h=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${AS_ORDEN_MET.map(x=>`<span onclick="asGrafSel('${x}')" style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:14px;font-size:11px;font-weight:700;cursor:pointer;border:1.5px solid ${x===k?'var(--gold)':'var(--k-linea)'};${x===k?'background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--text)':'color:var(--text-dim)'}">${x===k?'✓':'＋'} ${AS_MET[x].n}</span>`).join('')}</div>`;
+  const cs=asCongsDe(AS);
+  if(!cs.length)return h+'<div class="card" style="text-align:center;color:var(--text-dim);font-size:12px">Elige al menos una congregación arriba.</div>';
+  const S=asSeriesAlineadas(AS,k);
+  if(!S)return h+`<div class="card" style="text-align:center;color:var(--text-dim);font-size:12px;padding:20px">Todavía no hay datos de <strong>${m.n}</strong> en este alcance.</div>`;
+  let vista=AS.vista;
+  let aviso='';
+  if(vista===0&&S.n<2){vista=1;aviso='Con una sola visita se muestran barras. Cambia el periodo a "Últimas 3" o "Todas" para ver la línea.';}
+  let cuerpo='';
+  if(vista===0){
+    const D=asSvgDe(AS,k,false);
+    cuerpo=D.svg+asLeyendaHtml(D.rows)+(D.nota?`<div style="font-size:10px;color:var(--text-dim);margin-top:6px">${D.nota}. Con muchas congregaciones la línea muestra el promedio; usa Barras o Tabla para ver cada una.</div>`:'');
+  }else if(vista===1){
+    cuerpo=asRankHtml(asRanking(cs,k,'val-desc'),k);
+  }else cuerpo=asTablaAlineada(S,k);
+  const nota=asNotaGrafica(S,k);
+  h+=`<div class="card"><div class="ct">📈 ${m.n}${S.unica?' · '+esc(cs[0].nombre):''}</div>${aviso?`<div style="font-size:10.5px;color:var(--gold);margin-bottom:6px">${aviso}</div>`:''}${cuerpo}${nota?`<div style="font-size:11.5px;line-height:1.5;margin-top:9px;color:var(--text)">${nota}</div>`:''}
+    <div class="row" style="margin-top:10px"><button class="btn btn-o btn-sm" style="flex:1" onclick="asGuardarImagen()">🖼️ Guardar imagen</button><button class="btn btn-o btn-sm" style="flex:1" onclick="asGrafAlInforme()">➕ Al informe</button></div></div>
+    <div class="card"><div class="ct">🔀 Mostrar como</div><div style="display:flex;gap:6px">${['Líneas','Barras','Tabla'].map((x,i)=>`<div onclick="asVista(${i})" style="flex:1;text-align:center;padding:6px 2px;border-radius:9px;font-size:10.5px;font-weight:700;cursor:pointer;border:1.5px solid ${i===AS.vista?'var(--aero-glow)':'var(--k-linea)'};${i===AS.vista?'background:color-mix(in srgb,var(--aero-glow) 18%,transparent);color:var(--text)':'color:var(--text-dim)'}">${x}</div>`).join('')}</div>
+    <div style="font-size:10.5px;color:var(--text-dim);margin-top:8px;line-height:1.5">Con <strong>Una</strong> congregación ves sus visitas una por una. Con varias, la última visita de cada una queda en la misma columna. Con <strong>Todo el circuito</strong> ves el promedio.</div></div>`;
+  return h;
+}
+async function asGuardarImagen(){
+  try{
+    const D=asSvgDe(AS,AS.metric,true);
+    if(!D){showToast('⚠️','Sin datos','No hay nada que graficar en este alcance.');return;}
+    showToast('⏳','Creando imagen','Un momento…');
+    const img=new Image();
+    await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error('No se pudo dibujar la gráfica.'));img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(D.svg);});
+    const cv=document.createElement('canvas');cv.width=1800;cv.height=1040;
+    const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(img,0,0,cv.width,cv.height);
+    const b64=cv.toDataURL('image/png').split(',')[1];
+    await entregarArchivo(b64,nombreArchivo('Grafica',AS_MET[AS.metric].n,fechaLocal())+'.png','image/png','Gráfica del circuito');
+  }catch(e){console.error(e);showToast('❌','No se pudo crear la imagen',(e&&e.message)||'Error desconocido');}
+}
+function asGrafAlInforme(){
+  AS.cesta.push({id:nuevoId(),t:'graf',metric:AS.metric,modo:AS.modo,sel:AS.sel.slice(),per:AS.per,titulo:AS_MET[AS.metric].n+' · '+asAlcanceTxt(AS)});
+  asGuardar();showToast('➕','Agregado al informe',AS.cesta.length+(AS.cesta.length===1?' elemento':' elementos')+' en total');
+}
+/* ══════════════════════════════════════════════════════════════
+   v10.2 — ASISTENTE · Parte 3: Preguntar a Gemini con los datos de la app
+   La app arma una tabla con tus visitas (con los cambios ya calculados) y se la manda a Gemini
+   junto con tu pregunta. Sin nombres de personas, salvo que tú lo actives.
+   ══════════════════════════════════════════════════════════════ */
+const AS_TIPOS=[
+  {id:'asistencia',t:'📊 Asistencia',i:'Enfócate en la asistencia (EB y RP) y su tendencia.',q:'¿Cómo va la asistencia a las reuniones? ¿Dónde hay que poner atención?'},
+  {id:'predicacion',t:'📖 Predicación',i:'Enfócate en los cursos bíblicos y en los publicadores (actividad de predicación).',q:'¿Cómo va la actividad de predicación y los cursos bíblicos?'},
+  {id:'finanzas',t:'💰 Finanzas',i:'Enfócate en el saldo de la Obra Mundial.',q:'¿Cómo están los saldos de la Obra?'},
+  {id:'general',t:'🔭 General',i:'Da un panorama general y señala lo más importante.',q:'Dame un panorama general y dime qué congregación necesita más atención y por qué.'},
+  {id:'crecimiento',t:'📈 Crecimiento',i:'Enfócate en el crecimiento: publicadores, bautizados, cursos, irregulares e inactivos.',q:'¿Cómo está el crecimiento? ¿Quién avanza y quién se estanca?'},
+  {id:'recomendaciones',t:'💡 Recomendaciones',i:'Da recomendaciones concretas de pastoreo, ordenadas por prioridad.',q:'Dame 3 acciones concretas de pastoreo, ordenadas por prioridad.'}
+];
+const AS_MODELOS=['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash'];
+
+/* ── Tabla de datos que se envía ── */
+function asTablaDatos(sc,nombres){
+  const cs=asCongsDe(sc),hoy=fechaLocal();
+  const f=(k,v)=>v==null?'-':(k==='fin'?String(Math.round(v)):String(Math.round(v*10)/10));
+  const K=asKpis(sc);
+  let t='FECHA DE HOY: '+hoy+'\nALCANCE: '+asAlcanceTxt(sc)+'\n';
+  t+='TOTALES (última visita de cada congregación): publicadores '+K.pub+', irregulares '+K.irr+', cursos '+K.cursos+', bautizados '+K.baut+' ('+K.conDato+' de '+K.n+' congregaciones con datos)\n\n';
+  cs.forEach(c=>{
+    const o=asVisDe(c,sc);
+    t+='## '+c.nombre+(c.ciudad?' ('+c.ciudad+')':'')+(c.fecha?' | próxima visita: '+c.fecha:'')+'\n';
+    if(!o.length){t+='(sin visitas con datos capturados)\n\n';return;}
+    t+='fecha | EB | RP | irregulares | cursos | publicadores | bautizados | inactivos | saldoObra\n';
+    o.forEach(v=>{const m=asM(v);t+=[v.fecha,f('eb',m.eb),f('rp',m.rp),f('irr',m.irr),f('cursos',m.cursos),f('pub',m.pub),f('baut',m.baut),f('inact',m.inact),f('fin',m.fin)].join(' | ')+'\n';});
+    const ch=['eb','rp','irr','cursos','pub','baut'].map(k=>{const d=asDelta(c,k);if(!d||d.d==null)return null;return AS_MET[k].n+' '+(d.d>0?'+':'')+(Math.round(d.d*10)/10)+(d.pct!=null?' ('+(d.pct>0?'+':'')+Math.round(d.pct*10)/10+'%)':'')+' [de '+d.ant+' a '+d.act+']';}).filter(Boolean);
+    if(ch.length)t+='CAMBIO ÚLTIMA VISITA VS ANTERIOR (ya calculado): '+ch.join('; ')+'\n';
+    t+='\n';
+  });
+  if(nombres){
+    let s='';
+    cs.forEach(c=>{
+      const o=asTodasVis(c);if(!o.length)return;
+      const v=o[o.length-1];const L=(v.seguim||[]).filter(x=>x&&x.nombre&&!x.regreso);
+      if(!L.length)return;
+      s+='## '+c.nombre+' (visita '+v.fecha+')\n'+L.map(x=>'- '+x.nombre+' | '+(x.situacion||'Irregular')+' | motivo: '+(x.motivo||'Desconocido')+' | meses sin informar: '+((x.meses||[]).filter(Boolean).length)+' de 6').join('\n')+'\n';
+    });
+    if(s)t+='SEGUIMIENTO DE IRREGULARES E INACTIVOS (con nombres, por decisión del usuario):\n'+s;
+  }
+  return t.trim();
+}
+function asPromptPreg(q){
+  const tipo=AS_TIPOS.find(x=>x.id===AS.tipo)||AS_TIPOS[3];
+  const datos=asTablaDatos(AS,AS.nombres);
+  const prompt='Eres el asistente de un superintendente de circuito. Analizas los datos de las visitas a las congregaciones de su circuito.\n\n'+
+  'GLOSARIO: EB = asistencia promedio a la reunión de entre semana (Vida y Ministerio Cristianos); RP = asistencia promedio a la Reunión Pública; irregulares = publicadores que informan de 1 a 5 meses al semestre; publicadores = regulares + irregulares; cursos = total de cursos bíblicos; saldoObra = saldo final de la Obra Mundial en pesos.\n\n'+
+  'REGLAS: 1) Usa SOLO los datos de abajo, no inventes cifras. 2) Cita siempre la congregación y la fecha de la visita. 3) Los cambios entre visitas ya vienen calculados: úsalos tal cual, no los recalcules. 4) Si falta un dato, dilo. 5) Responde en español, claro y breve, con viñetas. 6) No incluyas información personal que no esté en los datos.\n\n'+
+  'ENFOQUE: '+tipo.i+'\n\nDATOS:\n'+datos+'\n\nPREGUNTA: '+q;
+  return{prompt,datos};
+}
+
+/* ── Llamada a Gemini (misma clave del escáner) ── */
+async function asGemini(prompt,json){
+  const key=window.getScanKey?window.getScanKey():'';
+  if(!key)throw new Error('SIN_CLAVE');
+  const extra=[];try{await window.listarModelosGemini(extra,key);}catch(e){}
+  let M=AS_MODELOS.slice();
+  extra.forEach(m=>{if(!M.includes(m)&&/flash|pro/.test(m)&&!/lite|preview|exp|thinking|vision|8b|learnlm|gemma|live/.test(m))M.push(m);});
+  let pref='';try{pref=localStorage.getItem('sca_asis_modelo')||'';}catch(e){}
+  if(pref&&M.includes(pref))M=[pref].concat(M.filter(x=>x!==pref));
+  const errs=[];
+  for(const mod of M.slice(0,5)){
+    const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),60000);
+    try{
+      const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+mod+':generateContent?key='+encodeURIComponent(key),{
+        method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,
+        body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:Object.assign({temperature:0.2},json?{responseMimeType:'application/json'}:{})})
+      });
+      clearTimeout(to);
+      if(!r.ok){
+        const e=await r.json().catch(()=>({}));const msg=(e.error&&e.error.message)||('HTTP '+r.status);
+        errs.push(mod+': '+msg);
+        if(r.status===400&&/api key/i.test(msg))throw new Error('CLAVE_INVALIDA');
+        continue;
+      }
+      const d=await r.json();
+      const c=((d.candidates||[])[0]||{}).content;
+      const txt=c&&c.parts?c.parts.map(p=>p.text||'').join(''):'';
+      if(!txt.trim()){errs.push(mod+': respuesta vacía'+(d.promptFeedback&&d.promptFeedback.blockReason?' ('+d.promptFeedback.blockReason+')':''));continue;}
+      try{localStorage.setItem('sca_asis_modelo',mod);}catch(e){}
+      return{texto:txt,modelo:mod};
+    }catch(e){
+      clearTimeout(to);
+      if(e&&e.message==='CLAVE_INVALIDA')throw e;
+      errs.push(mod+': '+(e&&e.name==='AbortError'?'tardó demasiado':((e&&e.message)||String(e))));
+    }
+  }
+  const err=new Error('FALLO');err.detalle=errs;throw err;
+}
+function asErrTxt(e){
+  const m=(e&&e.message)||'';
+  if(m==='SIN_CLAVE')return 'Falta la clave de Gemini. Pégala abajo, en el cuadro de clave.';
+  if(m==='CLAVE_INVALIDA')return 'Gemini dice que la clave no es válida. Revísala o pega otra.';
+  const d=(e&&e.detalle||[]).join(' | ');
+  if(!navigator.onLine||/failed to fetch|networkerror|load failed/i.test(d))return 'No hay conexión a internet. La pestaña Ver sigue funcionando sin internet.';
+  if(/quota|429|resource_exhausted|rate/i.test(d))return 'Llegaste al límite gratuito de Gemini por ahora. Espera unos minutos y vuelve a intentar.';
+  return 'Gemini no pudo responder.'+(d?' Detalle: '+d.slice(0,220):'');
+}
+/* Texto sencillo con **negritas** y viñetas, ya escapado */
+function asMd(t){
+  let h=esc(t).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+  h=h.split('\n').map(l=>{
+    const m=l.match(/^\s*[*\-•]\s+(.*)$/);
+    if(m)return '<div style="display:flex;gap:6px;margin:3px 0"><span>•</span><span>'+m[1]+'</span></div>';
+    return l.trim()?'<div style="margin:5px 0">'+l+'</div>':'';
+  }).join('');
+  return h;
+}
+
+/* ── Acciones ── */
+function asTipoSel(id){AS.tipo=id;asGuardar();asRender();}
+function asMotor(i){AS.motor=i;asGuardar();asRender();}
+function asNombres(){
+  if(!AS.nombres&&!confirm('Si activas esto, los nombres de personas irregulares e inactivos (los de tu registro de seguimiento) saldrán de tu teléfono hacia Google.\n\n¿Incluirlos?'))return;
+  AS.nombres=!AS.nombres;asGuardar();asRender();
+}
+function asVerPrompt(){AS.verPrompt=!AS.verPrompt;asRender();}
+function asGuardarClave(){const e=document.getElementById('as-key');if(!e||!e.value.trim()){alert('Pega primero la clave.');return;}saveScanKey(e.value);showToast('✅','Clave guardada','Ya puedes preguntar a Gemini.');asRender();}
+async function asCopiarTxt(txt){
+  try{
+    if(navigator.clipboard)await navigator.clipboard.writeText(txt);
+    else{const t=document.createElement('textarea');t.value=txt;t.style.cssText='position:fixed;left:-9999px';document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t);}
+    return true;
+  }catch(e){return false;}
+}
+async function asPreguntar(){
+  if(AS.busy)return;
+  const e=document.getElementById('as-preg');if(e)AS.pregunta=e.value;
+  const tipo=AS_TIPOS.find(x=>x.id===AS.tipo)||AS_TIPOS[3];
+  const q=(AS.pregunta||'').trim()||tipo.q;
+  if(!asCongsDe(AS).length){alert('Elige al menos una congregación arriba.');return;}
+  const P=asPromptPreg(q);
+  if(AS.motor===1){
+    const ok=await asCopiarTxt(P.prompt);
+    showToast(ok?'📋':'⚠️',ok?'Texto copiado':'No se pudo copiar',ok?'Pégalo en Gemini y envía.':'Usa "Ver el texto exacto" para copiarlo a mano.');
+    if(ok)window.open('https://gemini.google.com/app','_blank');
+    return;
+  }
+  const key=window.getScanKey?window.getScanKey():'';
+  if(!key){AS.error=asErrTxt(new Error('SIN_CLAVE'));asRender();return;}
+  AS.busy=true;AS.error='';asRender();
+  try{
+    const r=await asGemini(P.prompt);
+    const I=asIntencion(q);
+    AS.hist.unshift({id:nuevoId(),q,a:r.texto,modelo:r.modelo,hora:new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}),datos:P.datos,alcance:asAlcanceTxt(AS),k:I.k});
+    AS.hist=AS.hist.slice(0,5);
+  }catch(er){console.error(er);AS.error=asErrTxt(er);}
+  AS.busy=false;asRender();
+}
+function asHist(id){return AS.hist.find(x=>x.id===id);}
+async function asCopiarResp(id){const h=asHist(id);if(!h)return;const ok=await asCopiarTxt(h.a);showToast(ok?'📋':'⚠️',ok?'Copiado':'No se pudo copiar',ok?'La respuesta está en el portapapeles.':'Selecciona el texto a mano.');}
+function asRespAlInforme(id){const h=asHist(id);if(!h)return;AS.cesta.push({id:nuevoId(),t:'txt',titulo:h.q.length>70?h.q.slice(0,69)+'…':h.q,texto:h.a.replace(/\*\*/g,'')});asGuardar();showToast('➕','Agregado al informe',AS.cesta.length+(AS.cesta.length===1?' elemento':' elementos')+' en total');}
+function asRespPendiente(id){
+  const h=asHist(id);if(!h)return;
+  pendForm(0);
+  const t=document.getElementById('pd-titulo'),n=document.getElementById('pd-nota');
+  if(t)t.value=('Revisar: '+h.q).slice(0,90);
+  if(n)n.value=h.a.replace(/\*\*/g,'').slice(0,400);
+}
+function asRespGrafica(id){const h=asHist(id);if(!h||!h.k)return;AS.metric=h.k;AS.tab=1;asRender();}
+function asClasico(){asisCerrar();openGeminiClasico();}
+
+/* ── Pestaña PREGUNTAR ── */
+function asPregHtml(){
+  const cs=asCongsDe(AS);
+  const tipo=AS_TIPOS.find(x=>x.id===AS.tipo)||AS_TIPOS[3];
+  const key=window.getScanKey?window.getScanKey():'';
+  const seg=(arr,act,fn)=>`<div style="display:flex;gap:6px">${arr.map((x,i)=>`<div onclick="${fn}(${i})" style="flex:1;text-align:center;padding:6px 2px;border-radius:9px;font-size:10.5px;font-weight:700;cursor:pointer;border:1.5px solid ${i===act?'var(--aero-glow)':'var(--k-linea)'};${i===act?'background:color-mix(in srgb,var(--aero-glow) 18%,transparent);color:var(--text)':'color:var(--text-dim)'}">${x}</div>`).join('')}</div>`;
+  const P=asPromptPreg((AS.pregunta||'').trim()||tipo.q);
+  let h=`<div class="card"><div class="ct">🤖 Modo</div>${seg(['Responder aquí','Copiar y abrir Gemini'],AS.motor,'asMotor')}<div style="font-size:10.5px;color:var(--text-dim);margin-top:8px;line-height:1.5">${AS.motor===0?'Gemini contesta dentro de la app. Necesita internet y tu clave gratuita de Gemini.':'La app copia el texto y abre Gemini; tú lo pegas. Úsalo si llegaste al límite gratuito o no quieres guardar la clave.'}</div></div>`;
+  if(AS.motor===0&&!key)h+=`<div class="card" style="border-color:color-mix(in srgb,var(--gold) 55%,transparent)"><div class="ct" style="color:var(--gold)">🔑 Falta la clave de Gemini</div><div style="font-size:11px;color:var(--text-dim);line-height:1.5;margin-bottom:8px">Es la misma clave gratuita del escáner. Si ya la pusiste ahí, aparecerá sola.</div><input type="password" id="as-key" placeholder="AIzaSy…" style="font-family:monospace;font-size:11px"/><div class="row" style="margin-top:8px"><button class="btn btn-p btn-sm" style="flex:1" onclick="asGuardarClave()">Guardar clave</button></div></div>`;
+  h+=`<div style="margin:0 0 6px">${AS_TIPOS.map(x=>`<span onclick="asTipoSel('${x.id}')" style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:14px;font-size:11px;font-weight:700;margin:0 6px 6px 0;cursor:pointer;border:1.5px solid ${x.id===AS.tipo?'var(--gold)':'var(--k-linea)'};${x.id===AS.tipo?'background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--text)':'color:var(--text-dim)'}">${x.t}</span>`).join('')}</div>`;
+  h+=`<div class="field"><label>✏️ Tu pregunta</label><textarea id="as-preg" style="height:72px;font-size:12px" placeholder="${esc(tipo.q)}" oninput="AS.pregunta=this.value">${esc(AS.pregunta)}</textarea></div>`;
+  h+=`<div style="font-size:10.5px;color:var(--text-dim);margin:-4px 0 10px;line-height:1.5">Ejemplos: "Compara la asistencia EB de la última visita con la anterior en La Esperanza y Central." · "¿Qué congregaciones aumentaron sus irregulares en las últimas 2 visitas?" · "Ordena por cursos de mayor a menor."</div>`;
+  h+=`<div class="card" style="border-color:color-mix(in srgb,var(--green) 55%,transparent)"><div class="ct" style="color:var(--green)">🔒 Privacidad · lo que se enviará</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;margin:4px 0;color:var(--text)"><span>Incluir nombres de personas</span><span onclick="asNombres()" style="cursor:pointer;padding:3px 12px;border-radius:12px;font-size:10px;font-weight:700;border:1px solid ${AS.nombres?'var(--danger)':'var(--k-linea)'};color:${AS.nombres?'var(--danger)':'var(--text-dim)'}">${AS.nombres?'SÍ':'NO'}</span></div>
+    <div style="font-size:10.5px;color:var(--text-dim);line-height:1.5">${AS.nombres?'Se incluirán nombres, situación y motivo del seguimiento de irregulares e inactivos.':'Solo cifras por congregación. Sin nombres de personas, teléfonos ni direcciones.'} Tamaño: unos ${P.datos.length.toLocaleString('es-MX')} caracteres.</div>
+    <div onclick="asVerPrompt()" style="margin-top:7px;font-size:11px;font-weight:700;color:var(--aero-glow);cursor:pointer">👁️ ${AS.verPrompt?'Ocultar':'Ver'} el texto exacto antes de enviar</div>${AS.verPrompt?`<pre style="white-space:pre-wrap;word-break:break-word;font-size:9.5px;line-height:1.45;margin-top:8px;max-height:260px;overflow:auto;background:rgba(0,0,0,.18);border-radius:8px;padding:8px;color:var(--text)">${esc(P.prompt)}</pre>`:''}</div>`;
+  h+=`<button class="btn btn-p" style="width:100%;justify-content:center;margin-bottom:10px" onclick="asPreguntar()"${AS.busy?' disabled':''}>${AS.busy?'⏳ Gemini está pensando…':(AS.motor===0?'✨ Preguntar a Gemini':'📋 Copiar y abrir Gemini')}</button>`;
+  if(AS.error)h+=`<div class="card" style="border-color:color-mix(in srgb,var(--danger) 55%,transparent)"><div style="font-size:12px;color:var(--danger);line-height:1.5">❌ ${esc(AS.error)}</div></div>`;
+  AS.hist.forEach(x=>{
+    h+=`<div class="card"><div class="ct">💬 ${esc(x.q.length>80?x.q.slice(0,79)+'…':x.q)} ${xTag('Gemini','aero-glow')}</div><div style="font-size:9.5px;color:var(--text-dim);margin-bottom:6px">${x.hora} · ${esc(x.alcance)}</div><div style="font-size:12px;line-height:1.6;color:var(--text)">${asMd(x.a)}</div>
+    <details style="margin-top:8px"><summary style="font-size:10.5px;font-weight:700;color:var(--aero-glow);cursor:pointer">📎 Datos que usó</summary><pre style="white-space:pre-wrap;word-break:break-word;font-size:9.5px;line-height:1.45;margin-top:6px;max-height:240px;overflow:auto;background:rgba(0,0,0,.18);border-radius:8px;padding:8px;color:var(--text)">${esc(x.datos)}</pre></details>
+    <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn btn-o btn-sm" style="flex:1" onclick="asCopiarResp(${x.id})">📋 Copiar</button><button class="btn btn-o btn-sm" style="flex:1" onclick="asRespAlInforme(${x.id})">➕ Informe</button><button class="btn btn-o btn-sm" style="flex:1" onclick="asRespPendiente(${x.id})">📌 Pendiente</button>${x.k?`<button class="btn btn-o btn-sm" style="flex:1" onclick="asRespGrafica(${x.id})">📈 Gráfica</button>`:''}</div></div>`;
+  });
+  h+=`<div style="text-align:center;margin:6px 0 4px"><span onclick="asClasico()" style="font-size:10.5px;color:var(--text-dim);text-decoration:underline;cursor:pointer">Usar el modo clásico (los textos de antes para copiar y pegar)</span></div>`;
+  return h;
+}
+/* ══════════════════════════════════════════════════════════════
+   v10.2 — ASISTENTE · Parte 4: Informe (presentación, informe y hoja por congregación) en PDF
+   Los números y las gráficas los dibuja la app con tus datos reales (PDF vectorial, sin internet).
+   Gemini, si lo eliges, solo redacta las viñetas de texto.
+   ══════════════════════════════════════════════════════════════ */
+const AS_INC=[['resumen','Resumen del circuito'],['asist','Asistencia EB y RP'],['cursos','Cursos y publicadores'],['irr','Irregulares'],['baut','Bautizados e inactivos'],['fin','Finanzas'],['ruta','Próximas visitas (Ruta)'],['pend','Pendientes']];
+const AS_SEC_DE={eb:'asist',rp:'asist',cursos:'cursos',pub:'cursos',irr:'irr',baut:'baut',inact:'baut',fin:'fin'};
+const AS_NAVY=[13,27,75],AS_AZ=[30,95,168],AS_TX=[26,26,46],AS_GR=[110,118,140];
+const asRgb=h=>_hex2rgb(String(h).replace('#',''));
+function asSigla(){return (data.circuito&&data.circuito.sigla)||'';}
+function asTrunc(s,n){s=String(s==null?'':s);return s.length>n?s.slice(0,n-1)+'…':s;}
+function asDocNuevo(horiz){
+  const J=window.jspdf&&window.jspdf.jsPDF;
+  if(!J)throw new Error('La librería de PDF no se cargó.');
+  const d=horiz?new J({unit:'pt',format:[960,540],orientation:'landscape'}):new J({unit:'pt',format:'letter'});
+  if(typeof d.autoTable!=='function')throw new Error('Falta el complemento de tablas del PDF.');
+  return d;
+}
+
+/* ── Datos por sección ── */
+function asNotasMet(k,sc){
+  const m=AS_MET[k],R=asRanking(asCongsDe(sc),k,'val-desc');
+  if(!R.length)return [];
+  const o=[];
+  o.push('Más alto: '+R[0].c.nombre+' ('+asFmt(k,R[0].d.act)+').');
+  if(R.length>1)o.push('Más bajo: '+R[R.length-1].c.nombre+' ('+asFmt(k,R[R.length-1].d.act)+').');
+  const D=R.filter(x=>x.d.d!=null&&x.d.d!==0).sort((a,b)=>a.d.d-b.d.d);
+  if(D.length){
+    const dn=D[0],up=D[D.length-1];
+    if(up.d.d>0)o.push('Mayor aumento: '+up.c.nombre+' ('+asFmtD(k,up.d.d)+', de '+asFmt(k,up.d.ant)+' a '+asFmt(k,up.d.act)+').');
+    if(dn.d.d<0)o.push('Mayor baja: '+dn.c.nombre+' ('+asFmtD(k,dn.d.d)+', de '+asFmt(k,dn.d.ant)+' a '+asFmt(k,dn.d.act)+').');
+  }
+  return o;
+}
+function asNotasResumen(sc){
+  const K=asKpis(sc),AL=asAlertas(asCongsDe(sc)).filter(a=>a.c!=='green').slice(0,4);
+  const o=[K.conDato+' de '+K.n+' congregaciones tienen datos capturados.'];
+  AL.forEach(a=>o.push(a.t+'. '+a.s));
+  return o;
+}
+function asDatosMet(sc,k){
+  const S=asSeriesAlineadas(sc,k);if(!S)return null;
+  let rows=S.rows;if(rows.length>6)rows=[asPromedioFila(rows,S.n)];
+  return{S,rows,R:asRanking(asCongsDe(sc),k,'val-desc')};
+}
+function asSecciones(){
+  const o=[],inc=k=>AS.inc.includes(k);
+  if(inc('resumen'))o.push({t:'kpi',sec:'resumen',et:'Resumen'});
+  if(inc('asist')){o.push({t:'met',k:'eb'});o.push({t:'met',k:'rp'});}
+  if(inc('cursos')){o.push({t:'met',k:'cursos'});o.push({t:'met',k:'pub'});}
+  if(inc('irr'))o.push({t:'met',k:'irr'});
+  if(inc('baut')){o.push({t:'met',k:'baut'});o.push({t:'met',k:'inact'});}
+  if(inc('fin'))o.push({t:'met',k:'fin'});
+  if(inc('ruta'))o.push({t:'ruta',et:'Próximas visitas'});
+  if(inc('pend'))o.push({t:'pend',et:'Pendientes'});
+  AS.cesta.forEach(it=>o.push({t:it.t,it,et:it.titulo}));
+  o.forEach(s=>{if(s.t==='met'){s.et=AS_MET[s.k].n;s.sec=AS_SEC_DE[s.k];}});
+  return o;
+}
+
+/* ── Piezas de dibujo en PDF ── */
+function asPdfLinea(doc,x,y,w,h,rows,labels,k){
+  const S=pdfSafe,pl=k==='fin'?46:32,pr=46,pt=8,pb=24;
+  const all=[];rows.forEach(r=>r.v.forEach(v=>{if(v!=null)all.push(v);}));
+  if(!all.length)return;
+  let lo=Math.min.apply(null,all),hi=Math.max.apply(null,all);if(hi===lo)hi=lo+1;
+  const pad=(hi-lo)*0.2;let a=lo-pad,b=hi+pad;if(lo>=0&&a<0)a=0;
+  const n=labels.length,X=i=>x+pl+(w-pl-pr)*(n===1?0.5:i/(n-1)),Y=v=>y+pt+(h-pt-pb)*(1-(v-a)/(b-a));
+  doc.setFont('helvetica','normal');doc.setFontSize(9);
+  for(let t=0;t<=4;t++){const v=a+(b-a)*t/4;doc.setDrawColor(220,226,240);doc.setLineWidth(0.6);doc.line(x+pl,Y(v),x+w-pr,Y(v));doc.setTextColor(AS_GR[0],AS_GR[1],AS_GR[2]);doc.text(S(asTick(k,v)),x+pl-5,Y(v)+3,{align:'right'});}
+  labels.forEach((l,i)=>{doc.setTextColor(AS_GR[0],AS_GR[1],AS_GR[2]);doc.text(S(l),X(i),y+h-8,{align:'center'});});
+  rows.forEach(r=>{
+    const c=asRgb(r.col);doc.setDrawColor(c[0],c[1],c[2]);doc.setFillColor(c[0],c[1],c[2]);doc.setLineWidth(2);
+    let prev=null;r.v.forEach((v,i)=>{if(v==null){prev=null;return;}if(prev!=null)doc.line(X(prev.i),Y(prev.v),X(i),Y(v));prev={i,v};});
+    let last=-1;r.v.forEach((v,i)=>{if(v==null)return;last=i;doc.circle(X(i),Y(v),3,'F');});
+    if(last>=0){doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(c[0],c[1],c[2]);doc.text(S(asTick(k,r.v[last])),X(last)+7,Y(r.v[last])+3.5);doc.setFont('helvetica','normal');doc.setFontSize(9);}
+  });
+}
+function asPdfLeyenda(doc,x,y,w,rows){
+  let cx=x,cy=y;doc.setFont('helvetica','normal');doc.setFontSize(9.5);
+  rows.forEach(r=>{
+    const t=pdfSafe(asTrunc(r.n,28)),tw=doc.getTextWidth(t)+26;
+    if(cx+tw>x+w){cx=x;cy+=16;}
+    const c=asRgb(r.col);doc.setFillColor(c[0],c[1],c[2]);doc.roundedRect(cx,cy,9,9,2,2,'F');
+    doc.setTextColor(AS_TX[0],AS_TX[1],AS_TX[2]);doc.text(t,cx+14,cy+8);cx+=tw;
+  });
+  return cy-y+16;
+}
+function asPdfBarras(doc,x,y,w,R,k,max){
+  const S=pdfSafe,L=R.slice(0,max||10);if(!L.length)return 0;
+  const mx=Math.max.apply(null,L.map(r=>Math.abs(r.d.act)))||1,nw=Math.min(150,w*0.4),vw=104,bw=w-nw-vw-8;
+  L.forEach((r,i)=>{
+    const yy=y+i*24,col=asColD(k,r.d.d),rgb=col==='green'?[34,160,80]:col==='danger'?[210,50,50]:[59,130,246];
+    doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(AS_TX[0],AS_TX[1],AS_TX[2]);doc.text(S(asTrunc(r.c.nombre,24)),x,yy+11);
+    doc.setFillColor(230,236,248);doc.roundedRect(x+nw,yy+2,bw,12,3,3,'F');
+    doc.setFillColor(rgb[0],rgb[1],rgb[2]);doc.roundedRect(x+nw,yy+2,Math.max(3,bw*Math.abs(r.d.act)/mx),12,3,3,'F');
+    doc.setFont('helvetica','bold');doc.text(S(asFmt(k,r.d.act)+((r.d.d!=null&&r.d.d!==0)?'  ('+asFmtD(k,r.d.d)+')':'')),x+nw+bw+8,yy+11);
+  });
+  return L.length*24;
+}
+function asPdfNotas(doc,x,y,w,notas,fs){
+  const S=pdfSafe;doc.setFont('helvetica','normal');doc.setFontSize(fs||13);doc.setTextColor(AS_TX[0],AS_TX[1],AS_TX[2]);
+  (notas||[]).forEach(t=>{
+    const ls=doc.splitTextToSize(S(t),w-14);
+    doc.setFillColor(AS_AZ[0],AS_AZ[1],AS_AZ[2]);doc.circle(x+3,y+(fs||13)*0.38,2.2,'F');
+    ls.forEach(l=>{doc.text(l,x+14,y+(fs||13)*0.8);y+=(fs||13)*1.35;});y+=4;
+  });
+  return y;
+}
+function asPdfTile(doc,x,y,w,h,num,lab,rgb){
+  doc.setFillColor(238,243,254);doc.roundedRect(x,y,w,h,8,8,'F');
+  doc.setFont('helvetica','bold');doc.setFontSize(34);doc.setTextColor(rgb[0],rgb[1],rgb[2]);doc.text(pdfSafe(num),x+w/2,y+h/2+6,{align:'center'});
+  doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(AS_GR[0],AS_GR[1],AS_GR[2]);doc.text(pdfSafe(lab.toUpperCase()),x+w/2,y+h-16,{align:'center'});
+}
+function asPdfFooters(doc,saltar1){
+  const n=doc.getNumberOfPages(),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
+  const hoy=new Date().toLocaleDateString('es-MX',{year:'numeric',month:'long',day:'numeric'});
+  for(let p=(saltar1?2:1);p<=n;p++){
+    doc.setPage(p);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(150,150,150);
+    doc.text(pdfSafe('Super CircuitoApp · '+hoy),40,H-18);doc.text(p+' / '+n,W-40,H-18,{align:'right'});
+  }
+}
+const asHoy=()=>new Date().toLocaleDateString('es-MX',{year:'numeric',month:'long',day:'numeric'});
+
+/* ── Presentación (láminas horizontales) ── */
+function asLamina(doc,titulo,primera){
+  if(!primera)doc.addPage();
+  doc.setFillColor(AS_NAVY[0],AS_NAVY[1],AS_NAVY[2]);doc.rect(0,0,960,64,'F');
+  doc.setFont('helvetica','bold');doc.setFontSize(24);doc.setTextColor(255,255,255);doc.text(pdfSafe(asTrunc(titulo,60)),40,42);
+  doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(170,200,255);doc.text(pdfSafe(asSigla()?'Circuito '+asSigla():'Circuito'),920,40,{align:'right'});
+}
+function asLaminaMet(doc,k,sc,notas,titulo){
+  const D=asDatosMet(sc,k);if(!D)return false;
+  asLamina(doc,titulo||AS_MET[k].n,false);
+  doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(AS_GR[0],AS_GR[1],AS_GR[2]);doc.text(pdfSafe(asAlcanceTxt(sc)),40,86);
+  const linea=D.S.n>=2;
+  let ya=100;
+  if(linea){
+    asPdfLinea(doc,40,ya,540,260,D.rows,D.S.labels,k);
+    asPdfLeyenda(doc,40,ya+266,540,D.rows);
+    asPdfBarras(doc,610,ya+6,310,D.R,k,10);
+  }else{
+    asPdfBarras(doc,40,ya+6,880,D.R,k,10);
+  }
+  asPdfNotas(doc,40,392,880,(notas&&notas.length?notas:asNotasMet(k,sc)).slice(0,4),13);
+  return true;
+}
+function asPresentacionPdf(notasG,omitidas){
+  const doc=asDocNuevo(true),S=pdfSafe,K=asKpis(AS);
+  /* portada */
+  doc.setFillColor(AS_NAVY[0],AS_NAVY[1],AS_NAVY[2]);doc.rect(0,0,960,540,'F');
+  doc.setFillColor(AS_AZ[0],AS_AZ[1],AS_AZ[2]);doc.rect(60,238,90,5,'F');
+  doc.setFont('helvetica','bold');doc.setFontSize(54);doc.setTextColor(255,255,255);doc.text(S(asSigla()?'Circuito '+asSigla():'Circuito'),60,210);
+  doc.setFont('helvetica','normal');doc.setFontSize(22);doc.setTextColor(170,200,255);doc.text('Resumen de visitas',60,284);
+  doc.setFontSize(14);doc.text(S(asAlcanceTxt(AS)),60,312);doc.text(S(asHoy()),60,336);
+  asSecciones().forEach(s=>{
+    const N=(notasG&&s.sec&&notasG[s.sec])?notasG[s.sec]:null;
+    if(s.t==='kpi'){
+      asLamina(doc,'Resumen del circuito',false);
+      const tw=(880-3*16)/4,T=[[K.pub,'Publicadores',[30,95,168]],[K.irr,'Irregulares',[210,50,50]],[K.cursos,'Cursos',[200,130,0]],[K.baut,'Bautizados',[34,160,80]]];
+      T.forEach((t,i)=>asPdfTile(doc,40+i*(tw+16),96,tw,120,t[0].toLocaleString('es-MX'),t[1],t[2]));
+      doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(AS_GR[0],AS_GR[1],AS_GR[2]);doc.text(S('Última visita de cada congregación · '+asAlcanceTxt(AS)),40,240);
+      doc.setFont('helvetica','bold');doc.setFontSize(15);doc.setTextColor(AS_AZ[0],AS_AZ[1],AS_AZ[2]);doc.text('Lo más importante',40,274);
+      asPdfNotas(doc,40,288,880,(N||asNotasResumen(AS)).slice(0,5),13.5);
+    }else if(s.t==='met'){
+      if(!asLaminaMet(doc,s.k,AS,N,null)&&omitidas)omitidas.push(AS_MET[s.k].n);
+    }else if(s.t==='graf'){
+      const sc={modo:s.it.modo,sel:s.it.sel||[],per:s.it.per};
+      if(!asLaminaMet(doc,s.it.metric,sc,null,s.it.titulo.split(' · ')[0])&&omitidas)omitidas.push(s.it.titulo);
+    }else if(s.t==='txt'){
+      asLamina(doc,s.it.titulo,false);
+      const ls=doc.splitTextToSize(S(s.it.texto),880).slice(0,22);
+      doc.setFont('helvetica','normal');doc.setFontSize(13);doc.setTextColor(AS_TX[0],AS_TX[1],AS_TX[2]);
+      ls.forEach((l,i)=>doc.text(l,40,96+i*20));
+    }else if(s.t==='ruta'){
+      asLamina(doc,'Próximas visitas',false);
+      const ids=asCongsDe(AS).map(c=>c.id),hoyL=xLunes(fechaLocal());
+      const L=rutVisitasTodas().filter(v=>v.semana>=hoyL&&ids.includes(v.cong.id)).sort((a,b)=>a.semana<b.semana?-1:1).slice(0,13);
+      if(L.length)doc.autoTable({startY:90,theme:'grid',margin:{left:40,right:40},head:[['Congregación','Semana de la visita']],body:L.map(v=>[S(v.cong.nombre),S(xCorta(v.semana)+' al '+xCorta(xSuma(v.semana,6))+' '+xSuma(v.semana,6).slice(0,4))]),styles:{font:'helvetica',fontSize:13,cellPadding:6,textColor:AS_TX},headStyles:{fillColor:AS_AZ,textColor:[255,255,255]},alternateRowStyles:{fillColor:[240,245,255]}});
+      else{doc.setFont('helvetica','normal');doc.setFontSize(14);doc.setTextColor(AS_GR[0],AS_GR[1],AS_GR[2]);doc.text('No hay visitas próximas anotadas para este alcance.',40,110);}
+    }else if(s.t==='pend'){
+      asLamina(doc,'Pendientes',false);
+      const L=pendOrdenados(false).slice(0,13),col={alta:[210,50,50],media:[200,130,0],baja:[34,160,80]};
+      if(L.length)doc.autoTable({startY:90,theme:'grid',margin:{left:40,right:40},head:[['Importancia','Pendiente','Fecha límite']],body:L.map(p=>[{content:S((PEND_N[p.nivel]||PEND_N.media).n),styles:{textColor:col[p.nivel]||col.media,fontStyle:'bold'}},S(asTrunc(p.titulo,70)),S(p.limite?xCortaA(p.limite):'Sin fecha')]),styles:{font:'helvetica',fontSize:13,cellPadding:6,textColor:AS_TX},headStyles:{fillColor:AS_AZ,textColor:[255,255,255]},alternateRowStyles:{fillColor:[240,245,255]}});
+      else{doc.setFont('helvetica','normal');doc.setFontSize(14);doc.setTextColor(AS_GR[0],AS_GR[1],AS_GR[2]);doc.text('No hay pendientes por hacer.',40,110);}
+    }
+  });
+  asPdfFooters(doc,true);
+  return doc;
+}
+
+/* ── Informe (hojas verticales) ── */
+function asInformePdf(notasG,omitidas){
+  const doc=asDocNuevo(false),S=pdfSafe,M=44,PW=612,PH=792,CW=PW-2*M,K=asKpis(AS);
+  let y=M;
+  const need=h=>{if(y+h>PH-M-16){doc.addPage();y=M;}};
+  const H=(t,min)=>{need(min||60);y+=6;doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(AS_AZ[0],AS_AZ[1],AS_AZ[2]);doc.text(S(t).toUpperCase(),M,y+9);doc.setDrawColor(AS_AZ[0],AS_AZ[1],AS_AZ[2]);doc.setLineWidth(1.2);doc.line(M,y+14,PW-M,y+14);y+=24;};
+  const NOTAS=ns=>{(ns||[]).forEach(t=>{const ls=doc.splitTextToSize(S(t),CW-14);need(ls.length*14+6);doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(AS_TX[0],AS_TX[1],AS_TX[2]);doc.setFillColor(AS_AZ[0],AS_AZ[1],AS_AZ[2]);doc.circle(M+3,y+5,2,'F');ls.forEach(l=>{doc.text(l,M+14,y+9);y+=14;});y+=4;});y+=4;};
+  doc.setFont('helvetica','bold');doc.setFontSize(21);doc.setTextColor(AS_NAVY[0],AS_NAVY[1],AS_NAVY[2]);doc.text(S(asSigla()?'Circuito '+asSigla()+' · Informe':'Informe del circuito'),M,y+18);y+=32;
+  doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(AS_GR[0],AS_GR[1],AS_GR[2]);
+  doc.splitTextToSize(S(asAlcanceTxt(AS)+' · '+asHoy()),CW).forEach(l=>{doc.text(l,M,y+10);y+=14;});y+=6;
+  const metBloque=(k,sc,titulo,notas)=>{
+    const D=asDatosMet(sc,k);if(!D)return false;
+    H(titulo||AS_MET[k].n,D.S.n>=2?270:100);
+    if(D.S.n>=2){need(200);asPdfLinea(doc,M,y,CW,160,D.rows,D.S.labels,k);y+=164;y+=asPdfLeyenda(doc,M,y,CW,D.rows)+4;}
+    need(70);
+    doc.autoTable({startY:y,theme:'grid',margin:{left:M,right:M,top:M,bottom:M+10},head:[['Congregación','Valor','Cambio vs. anterior','Última visita']],
+      body:D.R.slice(0,25).map(r=>[S(r.c.nombre),S(asFmt(k,r.d.act)),S(r.d.d==null?'-':asFmtD(k,r.d.d)),S(xCortaA(r.d.f))]),
+      styles:{font:'helvetica',fontSize:9.5,cellPadding:3.5,textColor:AS_TX,lineColor:[204,216,240],lineWidth:0.5},headStyles:{fillColor:AS_AZ,textColor:[255,255,255]},alternateRowStyles:{fillColor:[240,245,255]},columnStyles:{1:{halign:'center'},2:{halign:'center'}}});
+    y=doc.lastAutoTable.finalY+12;
+    NOTAS((notas&&notas.length?notas:asNotasMet(k,sc)).slice(0,4));
+    return true;
+  };
+  asSecciones().forEach(s=>{
+    const N=(notasG&&s.sec&&notasG[s.sec])?notasG[s.sec]:null;
+    if(s.t==='kpi'){
+      H('Resumen del circuito');need(70);
+      doc.autoTable({startY:y,theme:'grid',margin:{left:M,right:M},head:[['Publicadores','Irregulares','Cursos','Bautizados']],body:[[K.pub,K.irr,K.cursos,K.baut].map(x=>x.toLocaleString('es-MX'))],styles:{font:'helvetica',fontSize:13,halign:'center',cellPadding:7,textColor:AS_TX,lineColor:[204,216,240],lineWidth:0.5},headStyles:{fillColor:AS_AZ,textColor:[255,255,255],fontSize:9.5}});
+      y=doc.lastAutoTable.finalY+8;
+      doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(AS_GR[0],AS_GR[1],AS_GR[2]);doc.text(S('Última visita de cada congregación ('+K.conDato+' de '+K.n+' con datos)'),M,y+8);y+=20;
+      NOTAS((N||asNotasResumen(AS)).slice(0,5));
+    }else if(s.t==='met'){
+      if(!metBloque(s.k,AS,null,N)&&omitidas)omitidas.push(AS_MET[s.k].n);
+    }else if(s.t==='graf'){
+      const sc={modo:s.it.modo,sel:s.it.sel||[],per:s.it.per};
+      if(!metBloque(s.it.metric,sc,s.it.titulo,null)&&omitidas)omitidas.push(s.it.titulo);
+    }else if(s.t==='txt'){
+      H(asTrunc(s.it.titulo,80));
+      String(s.it.texto).split('\n').forEach(par=>{doc.splitTextToSize(S(par)||' ',CW).forEach(l=>{need(15);doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(AS_TX[0],AS_TX[1],AS_TX[2]);doc.text(l,M,y+11);y+=15;});});y+=8;
+    }else if(s.t==='ruta'){
+      H('Próximas visitas');
+      const ids=asCongsDe(AS).map(c=>c.id),hoyL=xLunes(fechaLocal());
+      const L=rutVisitasTodas().filter(v=>v.semana>=hoyL&&ids.includes(v.cong.id)).sort((a,b)=>a.semana<b.semana?-1:1).slice(0,20);
+      if(L.length){need(70);doc.autoTable({startY:y,theme:'grid',margin:{left:M,right:M,top:M,bottom:M+10},head:[['Congregación','Semana de la visita']],body:L.map(v=>[S(v.cong.nombre),S(xCorta(v.semana)+' al '+xCorta(xSuma(v.semana,6))+' '+xSuma(v.semana,6).slice(0,4))]),styles:{font:'helvetica',fontSize:10,cellPadding:4,textColor:AS_TX,lineColor:[204,216,240],lineWidth:0.5},headStyles:{fillColor:AS_AZ,textColor:[255,255,255]},alternateRowStyles:{fillColor:[240,245,255]}});y=doc.lastAutoTable.finalY+12;}
+      else NOTAS(['No hay visitas próximas anotadas para este alcance.']);
+    }else if(s.t==='pend'){
+      H('Pendientes');
+      const L=pendOrdenados(false).slice(0,20),col={alta:[210,50,50],media:[200,130,0],baja:[34,160,80]};
+      if(L.length){need(70);doc.autoTable({startY:y,theme:'grid',margin:{left:M,right:M,top:M,bottom:M+10},head:[['Importancia','Pendiente','Fecha límite']],body:L.map(p=>[{content:S((PEND_N[p.nivel]||PEND_N.media).n),styles:{textColor:col[p.nivel]||col.media,fontStyle:'bold'}},S(asTrunc(p.titulo,80)),S(p.limite?xCortaA(p.limite):'Sin fecha')]),styles:{font:'helvetica',fontSize:10,cellPadding:4,textColor:AS_TX,lineColor:[204,216,240],lineWidth:0.5},headStyles:{fillColor:AS_AZ,textColor:[255,255,255]},alternateRowStyles:{fillColor:[240,245,255]}});y=doc.lastAutoTable.finalY+12;}
+      else NOTAS(['No hay pendientes por hacer.']);
+    }
+  });
+  asPdfFooters(doc,false);
+  return doc;
+}
+
+/* ── Una hoja por congregación ── */
+function asHojasPdf(){
+  const doc=asDocNuevo(false),S=pdfSafe,M=44,PW=612,CW=PW-2*M;
+  const cs=asCongsDe(AS);let primera=true;
+  cs.forEach(c=>{
+    if(!primera)doc.addPage();primera=false;
+    let y=M;
+    doc.setFont('helvetica','bold');doc.setFontSize(20);doc.setTextColor(AS_NAVY[0],AS_NAVY[1],AS_NAVY[2]);doc.text(S(asTrunc(c.nombre,44)),M,y+16);y+=26;
+    doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(AS_GR[0],AS_GR[1],AS_GR[2]);
+    doc.text(S((asSigla()?'Circuito '+asSigla()+' · ':'')+(c.ciudad?c.ciudad+' · ':'')+(c.fecha?'Próxima visita: '+xCortaA(c.fecha):'Sin próxima visita anotada')),M,y+8);y+=24;
+    const o=asTodasVis(c);
+    if(!o.length){doc.setFontSize(12);doc.text('Esta congregación todavía no tiene visitas con datos capturados.',M,y+10);return;}
+    const m=asM(o[o.length-1]);
+    doc.autoTable({startY:y,theme:'grid',margin:{left:M,right:M},head:[['EB','RP','Publicadores','Irregulares','Cursos','Bautizados']],body:[['eb','rp','pub','irr','cursos','baut'].map(k=>S(asFmt(k,m[k])))],styles:{font:'helvetica',fontSize:15,halign:'center',cellPadding:7,textColor:AS_TX,lineColor:[204,216,240],lineWidth:0.5},headStyles:{fillColor:AS_AZ,textColor:[255,255,255],fontSize:9.5}});
+    y=doc.lastAutoTable.finalY+4;
+    doc.setFontSize(9);doc.setTextColor(AS_GR[0],AS_GR[1],AS_GR[2]);doc.text(S('Última visita: '+xCortaA(o[o.length-1].fecha)),M,y+9);y+=20;
+    const ob=o.slice(-6);
+    doc.autoTable({startY:y,theme:'grid',margin:{left:M,right:M},head:[['Fecha','EB','RP','Irreg.','Cursos','Publ.','Bautiz.','Inact.']],
+      body:ob.map(v=>{const q=asM(v);return [S(xCortaA(v.fecha)),S(asFmt('eb',q.eb)),S(asFmt('rp',q.rp)),S(asFmt('irr',q.irr)),S(asFmt('cursos',q.cursos)),S(asFmt('pub',q.pub)),S(asFmt('baut',q.baut)),S(asFmt('inact',q.inact))];}),
+      styles:{font:'helvetica',fontSize:9.5,cellPadding:3.5,textColor:AS_TX,lineColor:[204,216,240],lineWidth:0.5},headStyles:{fillColor:AS_AZ,textColor:[255,255,255]},alternateRowStyles:{fillColor:[240,245,255]},columnStyles:{1:{halign:'center'},2:{halign:'center'},3:{halign:'center'},4:{halign:'center'},5:{halign:'center'},6:{halign:'center'},7:{halign:'center'}}});
+    y=doc.lastAutoTable.finalY+14;
+    if(ob.length>=2){
+      doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(AS_AZ[0],AS_AZ[1],AS_AZ[2]);doc.text('ASISTENCIA POR VISITA',M,y+9);y+=16;
+      const lb=ob.map(v=>asFechaMes(v.fecha));
+      const rows=[{n:'EB',col:AS_PAL[0],v:ob.map(v=>asM(v).eb)},{n:'RP',col:AS_PAL[5],v:ob.map(v=>asM(v).rp)}].filter(r=>r.v.some(x=>x!=null));
+      if(rows.length){asPdfLinea(doc,M,y,CW,150,rows,lb,'eb');y+=154;y+=asPdfLeyenda(doc,M,y,CW,rows)+6;}
+    }
+    const AL=asAlertas([c]);
+    if(AL.length){
+      doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(AS_AZ[0],AS_AZ[1],AS_AZ[2]);doc.text('PARA TENER EN CUENTA',M,y+9);y+=18;
+      y=asPdfNotas(doc,M,y,CW,AL.slice(0,5).map(a=>a.t+'. '+a.s),10.5);
+    }
+  });
+  asPdfFooters(doc,false);
+  return doc;
+}
+
+/* ── Texto con Gemini (solo viñetas; las cifras las dibuja la app) ── */
+async function asNotasGemini(secs){
+  const claves=[];secs.forEach(s=>{if(s.sec&&!claves.includes(s.sec))claves.push(s.sec);});
+  if(!claves.length)return null;
+  const prompt='Eres el asistente de un superintendente de circuito. Preparas notas breves para un informe sobre sus congregaciones.\n\n'+
+  'GLOSARIO: EB = asistencia promedio a la reunión de entre semana; RP = asistencia promedio a la Reunión Pública; irregulares = publicadores que informan de 1 a 5 meses al semestre; saldoObra = saldo final de la Obra Mundial.\n\n'+
+  'REGLAS: usa SOLO los datos de abajo; cita congregaciones y cifras exactas; los cambios ya vienen calculados, úsalos tal cual; no inventes; español claro.\n\n'+
+  'TAREA: para cada una de estas secciones escribe 2 o 3 viñetas de máximo 22 palabras cada una: '+claves.join(', ')+'. Significado: resumen = panorama del circuito; asist = asistencia EB y RP; cursos = cursos y publicadores; irr = irregulares; baut = bautizados e inactivos; fin = saldos de la Obra.\n'+
+  'Devuelve SOLO un JSON con esta forma, usando exactamente esas claves: {"'+claves[0]+'":["viñeta","viñeta"]}\n\nDATOS:\n'+asTablaDatos(AS,false);
+  const r=await asGemini(prompt,true);
+  const t=r.texto.replace(/```json/gi,'').replace(/```/g,'').trim();
+  const a=t.indexOf('{'),b=t.lastIndexOf('}');
+  if(a<0||b<0)throw new Error('Gemini no devolvió el formato esperado.');
+  const o=JSON.parse(t.slice(a,b+1)),out={};
+  claves.forEach(k=>{if(Array.isArray(o[k])&&o[k].length)out[k]=o[k].map(x=>String(x)).slice(0,4);});
+  return Object.keys(out).length?out:null;
+}
+async function asGenerar(){
+  if(AS.busy)return;
+  const cs=asCongsDe(AS);
+  if(!cs.length){alert('Elige al menos una congregación arriba.');return;}
+  AS.busy=true;asRender();
+  try{
+    showToast('⏳','Generando PDF','Un momento…');
+    const omit=[];let notasG=null;
+    if(AS.inf!==2&&AS.texto===1){
+      try{notasG=await asNotasGemini(asSecciones());}
+      catch(e){console.error(e);showToast('⚠️','Sin texto de Gemini',asErrTxt(e).slice(0,120)+' Se usó el texto automático.');}
+    }
+    const base=AS.inf===0?'Presentacion':AS.inf===1?'Informe':'Hojas';
+    const doc=AS.inf===0?asPresentacionPdf(notasG,omit):AS.inf===1?asInformePdf(notasG,omit):asHojasPdf();
+    const b64=doc.output('datauristring').split('base64,')[1];
+    await entregarArchivo(b64,nombreArchivo(base,asSigla()||'Circuito',fechaLocal())+'.pdf','application/pdf','Circuito '+asSigla());
+    if(omit.length)showToast('ℹ️','Se omitió por falta de datos',omit.slice(0,4).join(', '));
+  }catch(e){console.error(e);showToast('❌','No se pudo crear el PDF',(e&&e.message)||'Error desconocido');}
+  AS.busy=false;asRender();
+}
+
+/* ── Pestaña INFORME ── */
+function asInfTipo(i){AS.inf=i;asGuardar();asRender();}
+function asIncTog(k){const i=AS.inc.indexOf(k);if(i>=0)AS.inc.splice(i,1);else AS.inc.push(k);asGuardar();asRender();}
+function asTextoSel(i){AS.texto=i;asGuardar();asRender();}
+function asCestaQuitar(id){AS.cesta=AS.cesta.filter(x=>x.id!==id);asGuardar();asRender();}
+function asInfHtml(){
+  const cs=asCongsDe(AS),sec=asSecciones();
+  const tipos=[['🎞️','Presentación','Láminas horizontales en PDF, listas para proyectar'],['📄','Informe del circuito','PDF con tablas y gráficas'],['🗂️','Hoja por congregación','Una página por cada una, lista para imprimir']];
+  let h=`<div class="card"><div class="ct">📑 ¿Qué quieres armar?</div>${tipos.map((t,i)=>`<div class="vi" onclick="asInfTipo(${i})" style="gap:10px;padding:10px 12px;margin-bottom:7px;cursor:pointer;${i===AS.inf?'border:1.5px solid var(--aero-glow)':''}"><span style="font-size:22px">${t[0]}</span><div style="flex:1"><div style="font-size:12.5px;font-weight:700;color:var(--k-fuerte)">${t[1]}</div><div style="font-size:10.5px;color:var(--text-dim)">${t[2]}</div></div><span style="font-size:16px;color:var(--aero-glow)">${i===AS.inf?'◉':'○'}</span></div>`).join('')}</div>`;
+  if(AS.inf!==2){
+    h+=`<div class="card"><div class="ct">🧩 Qué incluir</div>${AS_INC.map(x=>{const on=AS.inc.includes(x[0]);return `<span onclick="asIncTog('${x[0]}')" style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:14px;font-size:11px;font-weight:700;margin:0 6px 6px 0;cursor:pointer;border:1.5px solid ${on?'var(--green)':'var(--k-linea)'};${on?'background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--text)':'color:var(--text-dim)'}">${on?'✓':'＋'} ${x[1]}</span>`;}).join('')}
+    <div style="font-size:9.5px;letter-spacing:1.4px;text-transform:uppercase;font-weight:700;color:var(--aero-glow);margin:6px 0 6px">✍️ Texto de cada lámina</div>
+    <div style="display:flex;gap:6px">${['Solo números','Redactado con Gemini'].map((x,i)=>`<div onclick="asTextoSel(${i})" style="flex:1;text-align:center;padding:6px 2px;border-radius:9px;font-size:10.5px;font-weight:700;cursor:pointer;border:1.5px solid ${i===AS.texto?'var(--aero-glow)':'var(--k-linea)'};${i===AS.texto?'background:color-mix(in srgb,var(--aero-glow) 18%,transparent);color:var(--text)':'color:var(--text-dim)'}">${x}</div>`).join('')}</div>
+    <div style="font-size:10.5px;color:var(--text-dim);margin-top:8px;line-height:1.5">Los <strong>números y gráficas</strong> los dibuja la app con tus datos reales. Gemini solo redacta las viñetas, así no inventa cifras. ${AS.texto===1?'Necesita internet y tu clave de Gemini; si falla, se usa el texto automático.':'Las viñetas se arman solas con tus datos.'}</div></div>`;
+    h+=`<div class="card"><div class="ct">🗒️ Agregado por ti ${xTag(AS.cesta.length,'aero-glow')}</div>${AS.cesta.length?AS.cesta.map(x=>`<div class="vi" style="gap:8px;justify-content:space-between"><div style="min-width:0;font-size:11.5px"><span>${x.t==='graf'?'📈':'💬'}</span> <span style="font-weight:700;color:var(--k-fuerte)">${esc(asTrunc(x.titulo,60))}</span></div><button class="btn btn-o btn-sm" style="padding:2px 9px" onclick="asCestaQuitar(${x.id})">✕</button></div>`).join(''):'<div style="font-size:11px;color:var(--text-dim);line-height:1.5">Aquí aparecen las gráficas y respuestas que agregues con "➕ Al informe". Van al final del documento.</div>'}</div>`;
+  }
+  const cuenta=AS.inf===2?cs.length+(cs.length===1?' hoja':' hojas')+' (una por congregación)':(sec.length+(AS.inf===0?1:0))+(AS.inf===0?(sec.length+1===1?' lámina':' láminas'):(sec.length===1?' sección':' secciones'));
+  h+=`<div class="card"><div class="ct">👁️ Vista previa ${xTag(cuenta,'aero-glow')}</div>${AS.inf===2?`<div style="font-size:11.5px;color:var(--text);line-height:1.55">${cs.length?cs.slice(0,8).map(c=>esc(c.nombre)).join(' · ')+(cs.length>8?' · …':''):'Elige congregaciones arriba.'}</div>`:`<div style="font-size:11.5px;color:var(--text);line-height:1.7">${AS.inf===0?'<span style="color:var(--text-dim)">Portada</span> · ':''}${sec.length?sec.map(s=>esc(asTrunc(s.et,34))).join(' · '):'<span style="color:var(--text-dim)">Marca qué incluir.</span>'}</div>`}
+    <div style="font-size:10.5px;color:var(--text-dim);margin:8px 0 10px;line-height:1.5">Alcance: ${esc(asAlcanceTxt(AS))}. Si a una sección le faltan datos, se omite y la app te avisa.</div>
+    <button class="btn btn-p" style="width:100%;justify-content:center" onclick="asGenerar()"${AS.busy?' disabled':''}>${AS.busy?'⏳ Generando…':'📥 Generar '+(AS.inf===0?'presentación':AS.inf===1?'informe':'hojas')+' (PDF)'}</button></div>`;
+  return h;
+}
+/* ══════════════════════════════════════════════════════════════
+   v10.2 — ASISTENTE · Parte 5: panel, selector de alcance y pestañas
+   ══════════════════════════════════════════════════════════════ */
+function asModo(i){
+  const T=asTodas();AS.modo=i;
+  if(i===0)AS.sel=AS.sel.length?[AS.sel[0]]:(T.length?[T[0].id]:[]);
+  else if(i===1&&!AS.sel.length)AS.sel=T.map(c=>c.id);
+  asGuardar();if(AS.q)asBuscar(AS.q);asRender();
+}
+function asTogCong(id){
+  if(AS.modo===0)AS.sel=[id];
+  else{const i=AS.sel.indexOf(id);if(i>=0)AS.sel.splice(i,1);else AS.sel.push(id);}
+  asGuardar();if(AS.q)asBuscar(AS.q);asRender();
+}
+function asPer(i){AS.per=i;asGuardar();if(AS.q)asBuscar(AS.q);asRender();}
+function asTab(i){AS.tab=i;AS.error='';asRender();}
+function asAlcanceHtml(){
+  const T=asTodas(),cs=asCongsDe(AS),ids=cs.map(c=>c.id);
+  const seg=(arr,act,fn)=>`<div style="display:flex;gap:6px">${arr.map((x,i)=>`<div onclick="${fn}(${i})" style="flex:1;text-align:center;padding:7px 3px;border-radius:9px;font-size:11px;font-weight:700;cursor:pointer;border:1.5px solid ${i===act?'var(--aero-glow)':'var(--k-linea)'};${i===act?'background:color-mix(in srgb,var(--aero-glow) 18%,transparent);color:var(--text)':'color:var(--text-dim)'}">${x}</div>`).join('')}</div>`;
+  const lab=t=>`<div style="font-size:9.5px;letter-spacing:1.4px;text-transform:uppercase;font-weight:700;color:var(--aero-glow);margin:${t};">`;
+  let chips='';
+  if(AS.modo===2)chips=`<div style="font-size:11.5px;color:var(--text-dim);margin:9px 0 2px">Todo el circuito · ${T.length} ${T.length===1?'congregación':'congregaciones'}</div>`;
+  else chips=`<div style="margin-top:9px">${T.length?T.map(c=>{const on=ids.includes(c.id)&&(AS.modo===1?AS.sel.includes(c.id):true);return `<span onclick="asTogCong(${c.id})" style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:14px;font-size:11px;font-weight:700;margin:0 6px 6px 0;cursor:pointer;border:1.5px solid ${on?'var(--aero-glow)':'var(--k-linea)'};${on?'background:color-mix(in srgb,var(--aero-glow) 16%,transparent);color:var(--text)':'color:var(--text-dim)'}">${on?'✓':'＋'} ${esc(c.nombre)}</span>`;}).join(''):'<span style="font-size:11px;color:var(--text-dim)">Sin congregaciones.</span>'}</div>${AS.modo===1&&!AS.sel.length?'<div style="font-size:10.5px;color:var(--gold);margin-bottom:6px">Elige al menos una congregación.</div>':''}`;
+  return `<div class="card" style="padding:11px 12px;margin-bottom:10px">${lab('0 0 7px')}🎯 ¿De qué congregaciones?</div>${seg(['Una','Varias','Todo el circuito'],AS.modo,'asModo')}${chips}${lab('11px 0 6px')}📅 Periodo</div>${seg(['Última visita','Últimas 3','Todas'],AS.per,'asPer')}</div>`;
+}
+function asRender(){
+  const b=document.getElementById('asis-body');if(!b)return;
+  const sub=document.getElementById('as-sub');if(sub)sub.textContent=asSigla()?'Circuito '+asSigla()+' · datos de tu app':'Datos de tu app';
+  const tabs=['⚡ Ver','📈 Gráficas','📑 Informe','✨ Preguntar'];
+  let h=asAlcanceHtml();
+  h+=`<div class="ftabs" style="margin:0 0 10px">${tabs.map((x,i)=>`<div class="tp ${i===AS.tab?'active':''}" style="flex:1;text-align:center;padding-left:2px;padding-right:2px" onclick="asTab(${i})">${x}</div>`).join('')}</div>`;
+  try{
+    h+=AS.tab===0?asVerHtml():AS.tab===1?asGraficaHtml():AS.tab===2?asInfHtml():asPregHtml();
+  }catch(e){console.error(e);h+=`<div class="card" style="color:var(--danger);font-size:12px">❌ No se pudo mostrar esta pestaña: ${esc(e&&e.message||String(e))}</div>`;}
+  b.innerHTML=h;
+}
+function asisAbrir(){
+  asCargar();AS.tab=0;AS.error='';
+  const p=document.getElementById('asis-panel');if(!p)return;
+  p.classList.add('open');asRender();b0();
+  function b0(){const b=document.getElementById('asis-body');if(b)b.scrollTop=0;}
+}
+function asisCerrar(){const p=document.getElementById('asis-panel');if(p)p.classList.remove('open');}
 
 /* ══ NAV ══ */
 function showPage(name){
@@ -4576,7 +5551,8 @@ async function scheduleVR(congId){
 async function cancelVR(congId){const c=data.congregaciones.find(x=>x.id===congId);if(!c)return;await cancelLocalNotif(congId%2000000000);c.reminder=null;c.reminderHora=null;save();renderHome();showToast('🔕','Recordatorio eliminado','Ya no recibirás avisos para esta congregación.');}
 
 /* ══ GEMINI ══ */
-function openGemini(){document.getElementById('gemini-panel').classList.add('open');}
+function openGeminiClasico(){document.getElementById('gemini-panel').classList.add('open');}
+function openGemini(){asisAbrir();}
 function closeGemini(){document.getElementById('gemini-panel').classList.remove('open');}
 function buildPrompt(type){
   const custom=document.getElementById('gp-custom').value.trim();
