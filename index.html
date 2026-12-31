@@ -14,7 +14,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
-<title>Super CircuitoApp — Vista Edition v10.3</title>
+<title>Super CircuitoApp — Vista Edition v10.4</title>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
 :root{
@@ -342,7 +342,7 @@ html[data-tema="claro"] .sec-toggle:hover{background:rgba(29,78,216,.06);}
     <div class="topbar-inner">
       <div class="topbar-logo">
         <div class="logo-icon">🔵</div>
-        <div><div>SUPER CIRCUITO APP</div><div class="logo-sub">Vista Edition v10.3</div></div>
+        <div><div>SUPER CIRCUITO APP</div><div class="logo-sub">Vista Edition v10.4</div></div>
       </div>
       <button class="gemini-btn" onclick="openGemini()"><span style="font-size:12px">✨</span> Asistente</button>
       <div class="sdot" id="sdot"></div>
@@ -546,8 +546,8 @@ html[data-tema="claro"] .sec-toggle:hover{background:rgba(29,78,216,.06);}
           </div>
         </div>
         <div class="card"><div class="ct" style="color:var(--gold)">🍽 Alimentos</div><div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap"><div class="vista-toggle" onclick="toggleAlim('des')"><div class="toggle-dot" id="tog-des-dot"><div class="toggle-knob" id="tog-des-knob"></div></div><span style="font-size:10.5px;font-weight:700;color:var(--green)">☀️ Desayunos</span></div><div class="vista-toggle" onclick="toggleAlim('cen')"><div class="toggle-dot" id="tog-cen-dot"><div class="toggle-knob" id="tog-cen-knob"></div></div><span style="font-size:10.5px;font-weight:700;color:var(--purple)">🌙 Cenas</span></div></div><div id="alim-list"></div><button class="btn btn-o btn-sm" style="margin-top:6px;border-style:dashed" onclick="addAlimDay()">＋ Agregar día</button></div>
-        <div class="card"><div class="ct" style="color:var(--aero-glow)">🚶 Servicio del Campo</div><div id="campo-list"></div><button class="btn btn-o btn-sm" style="margin-top:6px" onclick="addCampoRow()">＋ Agregar día</button></div>
-        <div class="card"><div class="ct" style="color:var(--purple)">🚶 Servicio del Campo — Esposa</div><div id="campo-esposa-list"></div><button class="btn btn-o btn-sm" style="margin-top:6px" onclick="addCampoEsposaRow()">＋ Agregar día</button></div>
+        <div class="card"><div class="ct" style="color:var(--aero-glow)">🚶 Servicio del Campo</div><div id="campo-list"></div><button class="btn btn-o btn-sm" style="margin:6px 6px 0 0" onclick="quitarRepetidosCampo('campo')">🧹 Quitar repetidos</button><button class="btn btn-o btn-sm" style="margin-top:6px" onclick="addCampoRow()">＋ Agregar día</button></div>
+        <div class="card"><div class="ct" style="color:var(--purple)">🚶 Servicio del Campo — Esposa</div><div id="campo-esposa-list"></div><button class="btn btn-o btn-sm" style="margin:6px 6px 0 0" onclick="quitarRepetidosCampo('campoEsposa')">🧹 Quitar repetidos</button><button class="btn btn-o btn-sm" style="margin-top:6px" onclick="addCampoEsposaRow()">＋ Agregar día</button></div>
         <div class="card"><div class="ct" style="color:var(--green)">🏠 Hospedaje</div><div class="field"><label>Familia / Persona anfitriona</label><input type="text" id="hosp-nombre" placeholder="Nombre del anfitrión…" onchange="setVF('hosp_nombre',this.value)"/></div><div class="field"><label>Dirección</label><input type="text" id="hosp-dir" placeholder="Calle, número, colonia…" onchange="setVF('hosp_dir',this.value)"/></div><div class="field"><label>Teléfono</label><input type="tel" id="hosp-tel" placeholder="Número de contacto…" onchange="setVF('hosp_tel',this.value)"/></div></div>
       </div>
 
@@ -642,7 +642,7 @@ html[data-tema="claro"] .sec-toggle:hover{background:rgba(29,78,216,.06);}
       <div class="card"><div class="ct" style="color:var(--purple)">👤 Desarrollador</div>
         <div style="font-size:14px;font-weight:700;color:var(--k-fuerte)">Benjamín</div>
         <div style="font-size:11px;color:var(--text-dim);line-height:1.8">Diseño y desarrollo<br/>📧 <a href="mailto:benjamovil1@gmail.com" style="color:var(--aero-bright)">benjamovil1@gmail.com</a></div>
-        <div style="font-size:10px;color:var(--aero-glow);margin-top:6px">Super CircuitoApp · Vista Edition v10.3</div>
+        <div style="font-size:10px;color:var(--aero-glow);margin-top:6px">Super CircuitoApp · Vista Edition v10.4</div>
       </div>
       <div class="card" style="border-color:rgba(255,96,96,0.4)"><div class="ct" style="color:var(--danger)">⚠️ Cambio de circuito</div>
         <div style="font-size:11px;color:var(--text-dim);line-height:1.6;margin-bottom:9px">Guarda un respaldo final y borra las congregaciones de tu circuito actual.</div>
@@ -1780,7 +1780,7 @@ function xEventos(desde,hasta){
 function xSemOcup(items){
   const k={},out=[];
   items.forEach(e=>{
-    const key=e.tipo==='escuela'?'e'+e.ref.cl.id:e.tipo==='visita'?'v'+e.ref.cong.id:e.tipo+':'+((e.ref&&e.ref.id!==undefined)?e.ref.id:e.titulo);
+    const key=e.tipo==='escuela'?(e.ref.t==='kmr'?'ekmr':'e'+e.ref.cl.id):e.tipo==='visita'?'v'+e.ref.cong.id:e.tipo+':'+((e.ref&&e.ref.id!==undefined)?e.ref.id:e.titulo);
     if(!k[key]){k[key]=1;out.push(e);}
   });
   return out;
@@ -1788,7 +1788,8 @@ function xSemOcup(items){
 function xChoqueAviso(desde,hasta,propio){
   if(!desde)return;
   const a=xLunes(desde),b=xSuma(xLunes(hasta||desde),6);
-  const lista=xSemOcup(xEventos(a,b).filter(e=>e.ref!==propio&&!(propio&&e.ref&&e.ref.cl===propio)));
+  const esKmr=propio&&data.esc.kmr.clases.includes(propio);
+  const lista=xSemOcup(xEventos(a,b).filter(e=>e.ref!==propio&&!(propio&&e.ref&&e.ref.cl===propio)&&!(esKmr&&e.ref&&e.ref.t==='kmr')));
   if(!lista.length)return;
   const txt=lista.slice(0,3).map(e=>(e.tipo==='visita'?'visita a '+e.titulo:e.titulo.toLowerCase())+' ('+xRangoCorto(e.desde,e.hasta)+')').join(', ');
   showToast('⚠️','Esa semana ya está ocupada','Ya tienes: '+txt+'. Dos cosas en la misma semana chocan.');
@@ -1873,6 +1874,7 @@ function iniAbrirVisita(cid,act){
   if(act){const t=document.querySelectorAll('#page-visita .ftabs .tp')[8];if(t)stab('actividades',t);}
 }
 function renderInicio(){
+  sincronizarProximas();
   xDatos();renderCircuito();
   const w=document.getElementById('ini-wrap');if(!w)return;
   const S=iniSemana(),R=iniResumen(),P=iniPendientes(),A=iniAsambleasProx(),dias=iniRespaldoDias();
@@ -2952,7 +2954,8 @@ function rutAsignarGuardar(){
   let aviso='';
   if(!dentro&&futuro){updCong(cid,'fecha',xSuma(lun,1));aviso=' Próxima visita: '+xCortaA(xSuma(lun,1))+'.';}
   else save();
-  xCerrar();renderRuta();
+  sincronizarProximas();xCerrar();renderRuta();
+  if(aviso&&c.fecha&&xLunes(c.fecha)!==lun)aviso=' Próxima visita: '+xCortaA(c.fecha)+'.';
   showToast('🏘️','Visita asignada',c.nombre+' · '+xRangoCorto(lun,xSuma(lun,6))+'.'+aviso);
 }
 
@@ -4162,7 +4165,37 @@ function loadSortPref(){
   if(saved){sel.value=saved;}
 }
 
+/* v10.4: la próxima visita es la semana más cercana de la Ruta que no ha terminado. No guarda por sí sola
+   (para no pisar la nube al abrir); el dato viaja con el siguiente guardado. */
+function sincronizarProximas(){
+  try{
+    xDatos();const hoy=fechaLocal(),vivo=s=>xSuma(s,6)>=hoy;
+    data.congregaciones.forEach(c=>{
+      const sem=data.ruta.filter(r=>r.tipo==='visita'&&r.congId===c.id&&r.semana&&vivo(r.semana)).map(r=>r.semana).sort();
+      if(!sem.length)return;
+      const vieja=c.fecha&&vivo(xLunes(c.fecha))?xLunes(c.fecha):'';
+      if(vieja&&vieja<=sem[0])return;
+      /* La fecha posterior no se pierde: queda anotada en la Ruta */
+      if(vieja&&!sem.includes(vieja))data.ruta.push({id:String(nuevoId()),semana:vieja,tipo:'visita',congId:c.id});
+      c.fecha=xSuma(sem[0],1);
+      try{Promise.resolve(reprogramarVR(c)).catch(()=>{});}catch(e){}
+    });
+  }catch(e){console.error('Próxima visita:',e);}
+}
+/* Cambio de fecha a mano en la tarjeta: mueve también esa semana en la Ruta */
+function cambiarProxima(id,val){
+  const c=data.congregaciones.find(x=>x.id===id);if(!c)return;
+  xDatos();
+  const ant=c.fecha?xLunes(c.fecha):'',nue=val?xLunes(val):'';
+  if(ant&&ant!==nue&&xSuma(ant,6)>=fechaLocal()){
+    const habia=data.ruta.some(r=>r.tipo==='visita'&&r.congId===id&&r.semana===ant);
+    data.ruta=data.ruta.filter(r=>!(r.tipo==='visita'&&r.congId===id&&r.semana===ant));
+    if(habia&&nue&&!data.ruta.some(r=>r.tipo==='visita'&&r.congId===id&&r.semana===nue))data.ruta.push({id:String(nuevoId()),semana:nue,tipo:'visita',congId:id});
+  }
+  updCong(id,'fecha',val);
+}
 function renderHome(){
+  sincronizarProximas();
   const list=document.getElementById('cong-list');
   document.getElementById('cong-lbl').textContent=data.congregaciones.length+' congregaciones en el circuito';
   const abiertos=[...list.querySelectorAll('.ci.open,.s10c.open')].map(el=>el.id);
@@ -4191,8 +4224,8 @@ function renderHome(){
     /* Próximas primero (la más cercana arriba), luego vencidas (la más reciente arriba), luego sin fecha (A→Z) */
     const hoyStr=hoy.getFullYear()+'-'+String(hoy.getMonth()+1).padStart(2,'0')+'-'+String(hoy.getDate()).padStart(2,'0');
     const conFecha=congs.filter(c=>c.fecha);
-    const futuras=conFecha.filter(c=>c.fecha>=hoyStr).sort((a,b)=>a.fecha.localeCompare(b.fecha));
-    const vencidas=conFecha.filter(c=>c.fecha<hoyStr).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+    const futuras=conFecha.filter(c=>c.fecha>=xLunes(hoyStr)).sort((a,b)=>a.fecha.localeCompare(b.fecha));
+    const vencidas=conFecha.filter(c=>c.fecha<xLunes(hoyStr)).sort((a,b)=>b.fecha.localeCompare(a.fecha));
     const sinFecha=congs.filter(c=>!c.fecha).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
     congs=[...futuras,...vencidas,...sinFecha];
   }
@@ -4272,7 +4305,7 @@ function renderHome(){
     </div>
     <div class="abox" style="background:var(--k-panel);border:1px solid var(--k-panel-borde);border-radius:8px;padding:10px;margin-bottom:8px">
       <div style="font-size:10px;font-weight:700;color:var(--aero-bright);letter-spacing:1px;margin-bottom:7px">📅 PRÓXIMA VISITA PROGRAMADA</div>
-      <input type="date" value="${c.fecha||''}" onclick="event.stopPropagation()" onchange="event.stopPropagation();updCong(${c.id},'fecha',this.value);renderHome();" style="width:100%"/>
+      <input type="date" value="${c.fecha||''}" onclick="event.stopPropagation()" onchange="event.stopPropagation();cambiarProxima(${c.id},this.value);renderHome();" style="width:100%"/>
       <div style="font-size:9.5px;color:var(--text-dim);margin-top:5px">Actualiza esta fecha después de cada visita para que el orden "En curso" y "Próxima visita" reflejen la realidad.</div>
     </div>
     <div class="abox"><div class="blbl">📋 Puntos para la agenda</div><textarea rows="3" placeholder="Temas a tratar…" onchange="updCong(${c.id},'puntosAgenda',this.value)">${esc(c.puntosAgenda)}</textarea></div><div class="obox"><div class="blbl">📝 Observaciones</div><textarea rows="3" placeholder="Notas generales…" onchange="updCong(${c.id},'observaciones',this.value)">${esc(c.observaciones)}</textarea></div><div class="slbl">Historial de visitas</div>${vs}
@@ -5324,8 +5357,69 @@ async function empezarCircuitoNuevo(){
 }
 
 /* ══ REUNIÓN ══ */
+/* ══ v10.4: el escáner completa y actualiza en lugar de duplicar ══ */
+const xNorm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+const X_DIAS=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+function xDiaSemana(s){
+  const m=/^(\d{4}-\d{2}-\d{2})/.exec(String(s||''));
+  if(m)return X_DIAS[new Date(m[1]+'T12:00:00').getDay()];
+  return X_DIAS.find(d=>xNorm(s).indexOf(xNorm(d))===0)||'';
+}
+const X_CAMPO=['lugar','hora','publicador','actividad'];
+const xHora=h=>{const m=/^(\d{1,2}):(\d{2})\s*([ap])?/.exec(xNorm(h).replace(/\./g,''));if(!m)return fixHora(h);let n=+m[1];if(m[3]==='p'&&n<12)n+=12;if(m[3]==='a'&&n===12)n=0;return String(n).padStart(2,'0')+':'+m[2];};
+const xDiaClave=r=>xDiaSemana(r.dia)||xNorm(r.dia);
+/* estricto = solo une filas que no se contradicen en nada (para quitar repetidos) */
+function xFundirCampo(lista,nuevas,estricto){
+  let n=0,ll=0;
+  nuevas.forEach(c=>{
+    if(!c)return;
+    const d0=xDiaSemana(c.dia),d=d0&&(xNorm(c.dia)===xNorm(d0)||/^\d{4}-/.test(c.dia))?d0:c.dia||'';
+    const f={dia:d,lugar:c.lugar||'',hora:xHora(c.hora),publicador:c.publicador||'',actividad:c.actividad||''};
+    if(!f.dia&&X_CAMPO.every(k=>!f[k]))return;
+    const igual=(x,k)=>!x[k]||!f[k]||(k==='hora'?xHora(x[k])===f[k]:xNorm(x[k])===xNorm(f[k]));
+    const vacia=x=>X_CAMPO.every(k=>!x[k]);
+    const mismoDia=lista.filter(x=>xDiaClave(x)===xDiaClave(f));
+    const claves=estricto?X_CAMPO:['hora','publicador'];
+    let ex=mismoDia.find(x=>!vacia(x)&&claves.every(k=>igual(x,k))&&(estricto||(x.hora&&f.hora)||(igual(x,'lugar')&&igual(x,'actividad'))));
+    if(!ex)ex=mismoDia.find(vacia)||lista.find(x=>!x.dia&&vacia(x));
+    if(!ex){lista.push(f);n++;return;}
+    let cambio=false;
+    ['dia',...X_CAMPO].forEach(k=>{if(k==='dia'&&ex.dia)return;if(f[k]&&ex[k]!==f[k]&&(!estricto||!ex[k])){ex[k]=f[k];cambio=true;}});
+    if(cambio)ll++;
+  });
+  return{nuevas:n,llenadas:ll};
+}
+/* Otras listas: actualiza la que coincide, si no llena una vacía y solo al final agrega */
+function xFundir(lista,f,claves,vacias){
+  const datos=Object.keys(f).filter(k=>f[k]);if(!datos.length)return;
+  const clave=claves.find(k=>f[k]);
+  let ex=clave&&lista.find(x=>xNorm(x[clave])===xNorm(f[clave])&&claves.every(k=>!x[k]||!f[k]||xNorm(x[k])===xNorm(f[k])));
+  if(!ex)ex=lista.find(x=>vacias.every(k=>!x[k]));
+  if(!ex){lista.push(f);return;}
+  datos.forEach(k=>ex[k]=f[k]);
+}
+/* Si la reunión quedó solo como aviso, la pasa a su tarjeta (sin pisar lo ya escrito) */
+function xReunionesDeAvisos(v){
+  let cambio=false;
+  (v.act_prog||[]).forEach(a=>{
+    const t=xNorm(a.label);if(!/reuni/.test(t))return;
+    const p=/precursor/.test(t)?'info_prec':/ancian|siervos|nombrados/.test(t)?'info_anc':'';
+    if(!p||v[p+'_hora']||v[p+'_dia'])return;
+    v[p+'_dia']=xDiaSemana(a.dia);v[p+'_hora']=xHora(a.hora);cambio=true;
+  });
+  return cambio;
+}
+function quitarRepetidosCampo(cual){
+  const v=gv();if(!v||!v[cual])return;
+  const limpia=[];xFundirCampo(limpia,v[cual],true);
+  const n=v[cual].length-limpia.length;
+  if(!n){showToast('✅','Sin repetidos','No hay filas que unir.');return;}
+  if(!confirm('Se quitarán '+n+(n===1?' fila repetida o vacía':' filas repetidas o vacías')+'. ¿Continuar?'))return;
+  v[cual]=limpia;save();renderCampo(v);renderCampoEsposa(v);
+}
 function renderReunion(v){
   if(!v)return;
+  if(xReunionesDeAvisos(v))save();
   const sf=(id,val)=>{const el=document.getElementById(id);if(el)el.value=val||'';};
   sf('reu-vm-dia',v.reu_vm_dia||'Martes');sf('reu-vm-hora',v.reu_vm_hora);sf('reu-vm-pres',v.reu_vm_pres);
   sf('reu-vm-can1',v.reu_vm_can1);sf('reu-vm-can2',v.reu_vm_can2);sf('reu-vm-can3',v.reu_vm_can3);sf('reu-vm-oracion',v.reu_vm_oracion);
@@ -6217,7 +6311,7 @@ window.procesarImagenesAhora = async function(desdeCola){
   var diasNom = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
   var diaHoyNom = diasNom[new Date().getDay()];
 
-  var promptSistema = 'Hoy es ' + diaHoyNom + ' ' + hoyIso + '. Extrae todos los datos visibles o dictados para rellenar el registro de visita a la congregacion. Si el texto dice "hoy" usa ' + hoyIso + ' y si dice "mañana" calcula la fecha siguiente. Devuelve UNICAMENTE un objeto JSON valido (sin bloques markdown) con las claves que aparezcan (omite o deja null las que no aparezcan). En las listas por mes (asistencia eb/rp, predicacion, precursores, finanzas y mantenimiento) incluye SOLO los meses que traigan datos; NO incluyas meses vacios ni casillas en blanco: Usa siempre formato 24 horas (ej. 16:00 para las 4 pm). Si el usuario menciona cualquier cita, pastoreo o salida adicional con hora para hoy o un dia especifico, incluyelo TAMBIEN en "actividades_programadas" para activar la alarma.\n'  +
+  var promptSistema = 'La reunion con los precursores va en reunion_precursores y la reunion con ancianos y siervos ministeriales en reunion_ancianos. Las recomendaciones de nombramientos van en nombramientos (un objeto por persona). No repitas filas. Hoy es ' + diaHoyNom + ' ' + hoyIso + '. Extrae todos los datos visibles o dictados para rellenar el registro de visita a la congregacion. Si el texto dice "hoy" usa ' + hoyIso + ' y si dice "mañana" calcula la fecha siguiente. Devuelve UNICAMENTE un objeto JSON valido (sin bloques markdown) con las claves que aparezcan (omite o deja null las que no aparezcan). En las listas por mes (asistencia eb/rp, predicacion, precursores, finanzas y mantenimiento) incluye SOLO los meses que traigan datos; NO incluyas meses vacios ni casillas en blanco: Usa siempre formato 24 horas (ej. 16:00 para las 4 pm). Si el usuario menciona cualquier cita, pastoreo o salida adicional con hora para hoy o un dia especifico, incluyelo TAMBIEN en "actividades_programadas" para activar la alarma.\n'  +
   '{\n' +
   '  "actividades_programadas": [{"dia":"YYYY-MM-DD","hora":"HH:MM","label":"","conQuien":""}],\n' +
   '  "alimentos": [{"dia":"Martes|Miércoles|Jueves|Viernes|Sábado|Domingo","desayuno":"","comida":"","cena":""}],\n' +
@@ -6226,6 +6320,9 @@ window.procesarImagenesAhora = async function(desdeCola){
   '  "hospedaje": {"nombre":"","dir":"","tel":""},\n' +
   '  "reunion_vm": {"dia":"Martes|Miércoles|Jueves|Viernes","hora":"HH:MM","pres":"","can1":"","can2":"","can3":"","oracion":"","asignaciones":[{"nombre":"","tema":"","tiempo":""}]},\n' +
   '  "reunion_rp": {"dia":"Domingo|Sábado","hora":"HH:MM","pres":"","can":"","can2":"","oracion":"","asignaciones":[{"nombre":"","tema":"","tiempo":""}]},\n' +
+  '  "reunion_precursores": {"dia":"Lunes|Martes|Miércoles|Jueves|Viernes|Sábado|Domingo","hora":"HH:MM","lugar":""},\n' +
+  '  "reunion_ancianos": {"dia":"Lunes|Martes|Miércoles|Jueves|Viernes|Sábado|Domingo","hora":"HH:MM","lugar":""},\n' +
+  '  "nombramientos": [{"nombre":"","tipo":"Anciano|Ministerial|Precursor Regular|Precursor Auxiliar","nota":"","estado":""}],\n' +
   '  "pastoreo": [{"familia":"","fecha":"YYYY-MM-DD","hora":"HH:MM","acompanante":"","nota":""}],\n' +
   '  "asistencia": {"semvis_entresem":"","semvis_meta":"","semvis_finde":"","eb":[],"rp":[]},\n' +
   '  "predicacion": [{"cursos":"","informan":""}],\n' +
@@ -6344,21 +6441,13 @@ window.aplicarDatosEscaneados = function(d){
     log.push('• Alimentos (' + d.alimentos.length + ' días)');
   }
 
-    if (d.campo && d.campo.length) {
-    if (!v.campo) v.campo = [];
-    d.campo.forEach(function(c){
-      v.campo.push({ dia: c.dia||'', lugar: c.lugar||'', hora: (typeof fixHora==='function'?fixHora(c.hora):c.hora)||'', publicador: c.publicador||'', actividad: c.actividad||'' });
-    });
-    log.push('• Servicio del campo (+' + d.campo.length + ' agregadas)');
-  }
-
-  if (d.campoEsposa && d.campoEsposa.length) {
-    if (!v.campoEsposa) v.campoEsposa = [];
-    d.campoEsposa.forEach(function(c){
-      v.campoEsposa.push({ dia: c.dia||'', lugar: c.lugar||'', hora: (typeof fixHora==='function'?fixHora(c.hora):c.hora)||'', publicador: c.publicador||'', actividad: c.actividad||'' });
-    });
-    log.push('• Campo esposa (+' + d.campoEsposa.length + ' agregadas)');
-  }
+  [['campo','• Servicio del campo'],['campoEsposa','• Campo esposa']].forEach(function(par){
+    var lista = d[par[0]];
+    if (!lista || !lista.length) return;
+    if (!v[par[0]]) v[par[0]] = [];
+    var r = xFundirCampo(v[par[0]], lista);
+    log.push(par[1] + ' (' + r.nuevas + ' nuevas, ' + r.llenadas + ' completadas, sin duplicar)');
+  });
 
   if (d.hospedaje && (d.hospedaje.nombre || d.hospedaje.dir || d.hospedaje.tel)) {
     if (d.hospedaje.nombre) v.hosp_nombre = String(d.hospedaje.nombre);
@@ -6379,7 +6468,7 @@ window.aplicarDatosEscaneados = function(d){
     if (vm.asignaciones && vm.asignaciones.length) {
       if (!v.asig_vm) v.asig_vm = [];
       vm.asignaciones.forEach(function(a){
-        v.asig_vm.push({ nombre: a.nombre||'', tema: a.tema||'', tiempo: a.tiempo||'', hora: '' });
+        xFundir(v.asig_vm, { nombre: a.nombre||'', tema: a.tema||'', tiempo: a.tiempo||'', hora: '' }, ['tema','nombre'], ['nombre','tema']);
       });
       log.push('• Reunión VMC (+' + vm.asignaciones.length + ' asignaciones)');
     }
@@ -6396,7 +6485,7 @@ window.aplicarDatosEscaneados = function(d){
     if (rp.asignaciones && rp.asignaciones.length) {
       if (!v.asig_rp) v.asig_rp = [];
       rp.asignaciones.forEach(function(a){
-        v.asig_rp.push({ nombre: a.nombre||'', tema: a.tema||'', tiempo: a.tiempo||'', hora: '' });
+        xFundir(v.asig_rp, { nombre: a.nombre||'', tema: a.tema||'', tiempo: a.tiempo||'', hora: '' }, ['tema','nombre'], ['nombre','tema']);
       });
       log.push('• Reunión Pública (+' + rp.asignaciones.length + ' asignaciones)');
     }
@@ -6404,17 +6493,17 @@ window.aplicarDatosEscaneados = function(d){
 
     if (d.actividades_programadas && d.actividades_programadas.length) {
     if (!v.act_prog) v.act_prog = [];
-    var baseIdx = v.act_prog.length;
     d.actividades_programadas.forEach(function(a, idx){
-      v.act_prog.push({
-        id: Date.now() + Math.floor(Math.random() * 1000) + idx,
-        dia: a.dia || ((typeof fechaLocal === 'function') ? fechaLocal() : ''),
-        hora: a.hora || '09:00',
-        label: a.label || 'Actividad',
-        conQuien: a.conQuien || '',
-        done: false
+      var dia = a.dia || fechaLocal(), hora = fixHora(a.hora) || '09:00', label = a.label || 'Actividad';
+      var i = v.act_prog.findIndex(function(x){
+        var p = xNorm(x.label), q = xNorm(label);
+        return x.dia === dia && fixHora(x.hora) === hora && (p.indexOf(q) !== -1 || q.indexOf(p) !== -1);
       });
-      if (typeof reprogramarAP === 'function') reprogramarAP(v, baseIdx + idx);
+      if (i === -1) {
+        v.act_prog.push({ id: Date.now() + Math.floor(Math.random() * 1000) + idx, dia: dia, hora: hora, label: label, conQuien: a.conQuien || '', done: false });
+        i = v.act_prog.length - 1;
+      } else if (a.conQuien) v.act_prog[i].conQuien = a.conQuien;
+      if (typeof reprogramarAP === 'function') reprogramarAP(v, i);
     });
     log.push('• Actividades programadas (' + d.actividades_programadas.length + ')');
   }
@@ -6422,9 +6511,36 @@ window.aplicarDatosEscaneados = function(d){
   if (d.pastoreo && d.pastoreo.length) {
     if (!v.pastoreo) v.pastoreo = [];
     d.pastoreo.forEach(function(p){
-      v.pastoreo.push({ familia: p.familia||'', fecha: p.fecha||'', hora: p.hora||'', acompanante: p.acompanante||'', nota: p.nota||'' });
+      xFundir(v.pastoreo, { familia: p.familia||'', fecha: p.fecha||'', hora: fixHora(p.hora), acompanante: p.acompanante||'', nota: p.nota||'' }, ['familia','fecha'], ['familia']);
     });
     log.push('• Visitas de pastoreo (' + d.pastoreo.length + ')');
+  }
+
+  [['reunion_precursores','info_prec','• Reunión de precursores'],['reunion_ancianos','info_anc','• Reunión de ancianos']].forEach(function(p){
+    var r = d[p[0]];
+    if (!r || !(r.dia || r.hora)) return;
+    var dia = xDiaSemana(r.dia);
+    if (dia) v[p[1] + '_dia'] = dia;
+    if (r.hora) v[p[1] + '_hora'] = fixHora(r.hora);
+    if (r.lugar) v.info_lugar = String(r.lugar);
+    log.push(p[2] + ' (en su tarjeta)');
+  });
+  xReunionesDeAvisos(v);
+
+  if (d.nombramientos && d.nombramientos.length) {
+    if (!v.nombramientos) v.nombramientos = [];
+    var nNom = 0;
+    d.nombramientos.forEach(function(n){
+      if (!n || !(n.nombre || n.nota)) return;
+      var t = xNorm(n.tipo), tipo = /auxiliar/.test(t) ? 'Precursor Auxiliar' : /precursor/.test(t) ? 'Precursor Regular' : /ministerial|siervo/.test(t) ? 'Ministerial' : /anciano/.test(t) ? 'Anciano' : '';
+      var estados = ['En revisión','Enviado a sucursal','Aprobado','Pospuesto'];
+      var estado = estados.find(function(e){ return xNorm(e) === xNorm(n.estado); }) || '';
+      var ex = v.nombramientos.find(function(x){ return n.nombre && xNorm(x.nombre) === xNorm(n.nombre) && (!tipo || !x.tipo || x.tipo === tipo); });
+      if (ex) { if (tipo) ex.tipo = tipo; if (estado) ex.estado = estado; if (n.nota) ex.nota = String(n.nota); }
+      else v.nombramientos.push({ nombre: String(n.nombre||''), tipo: tipo || 'Anciano', nota: String(n.nota||''), estado: estado || 'En revisión' });
+      nNom++;
+    });
+    if (nNom) log.push('• Recomendaciones de nombramientos (' + nNom + ')');
   }
 
   if (d.asistencia) {
